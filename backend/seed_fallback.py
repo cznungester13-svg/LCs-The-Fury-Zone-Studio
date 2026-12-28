@@ -177,7 +177,7 @@ def _photo_for(item, dept, n):
         return None
     # Varied per product (7 is coprime with the ~20 photos per keyword),
     # so products of the same type do not all show the identical photo.
-    return urls[(n * 7 + len(label)) % len(urls)]
+    _want = _tokens(label) | ({"shirt", "t"} if "tee" in _tokens(label) else set()); _match = [u for u in urls if _want & set(_re.split(r"[^a-z0-9]+", u.rsplit("/", 1)[-1].lower()))]; urls = _match or urls; return urls[(n * 7 + len(label)) % len(urls)]
 
 
 for _idx, _p in enumerate(PRODUCTS + LISTINGS):
