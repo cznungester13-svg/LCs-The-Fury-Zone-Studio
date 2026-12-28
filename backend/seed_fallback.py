@@ -197,12 +197,12 @@ for _idx, _d in enumerate(DEPARTMENTS):
 # (man/woman/boy/girl/kid) or neutral garment-only shots, unique per item,
 # and the item name follows the photo so picture and description match.
 _APPAREL_ITEMS = {"mens-apparel": ["Hoodie", "Graphic Tee", "Flannel Shirt", "Denim Jacket", "Joggers", "Sweater", "Shorts", "Tank Top", "Beanie", "Pajama Set"], "womens-apparel": ["Dress", "Leggings", "Cardigan", "Sweater", "Hoodie", "Graphic Tee", "Tank Top", "Shorts", "Pajama Set", "Denim Jacket"], "childrens-apparel": ["Hoodie", "Graphic Tee", "Pajama Set", "Dress", "Sweater", "Shorts", "Tank Top", "Beanie", "Joggers", "Socks"]}
-_CHIP = {"Hoodie": "Hoodies", "Graphic Tee": "T-Shirts", "Flannel Shirt": "Shirts", "Denim Jacket": "Jackets", "Joggers": "Pants", "Sweater": "Sweaters", "Shorts": "Shorts", "Tank Top": "Tank Tops", "Beanie": "Hats", "Pajama Set": "Pajamas", "Dress": "Dresses", "Leggings": "Leggings", "Cardigan": "Cardigans", "Socks": "Socks"}
+_CHIP = {"Hoodie": "Hoodies", "Graphic Tee": "T-Shirts", "Flannel Shirt": "Shirts", "Denim Jacket": "Jackets", "Joggers": "Pants", "Sweater": "Sweaters", "Shorts": "Shorts", "Tank Top": "Tank Tops", "Beanie": "Hats", "Pajama Set": "Pajamas", "Dress": "Dresses", "Leggings": "Leggings", "Cardigan": "Cardigans", "Socks": "Socks", "Sneakers": "Shoes", "Slippers": "Shoes", "Boots": "Shoes", "Bucket Hat": "Hats", "Baseball Cap": "Hats", "Sunglasses": "Accessories", "Scarf": "Accessories", "Bathrobe": "Robes"}
 _COLORS = ["Black", "White", "Navy", "Gray", "Red"]
 _PERSON = {"man", "men", "male", "guy", "guys", "mens", "woman", "women", "female", "lady", "ladies", "girl", "girls", "boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "people", "person", "model", "family", "couple", "son", "daughter"}
 def _url_tokens(url):
     return set(_re.split("[^a-z0-9]+", url.lower()))
-_GARMENT = {"Hoodie": {"hoodie", "hooded", "sweatshirt"}, "Graphic Tee": {"shirt", "tee", "top", "tshirt"}, "Flannel Shirt": {"shirt", "flannel", "plaid"}, "Denim Jacket": {"jacket", "denim", "jean", "jeans"}, "Joggers": {"jogger", "joggers", "pants", "trousers"}, "Sweater": {"sweater", "jumper", "knit", "pullover"}, "Shorts": {"shorts", "short"}, "Tank Top": {"tank", "top", "sleeveless", "vest"}, "Beanie": {"beanie", "hat", "cap", "knit"}, "Pajama Set": {"pajama", "pajamas", "pyjama", "sleep"}, "Dress": {"dress", "gown"}, "Leggings": {"leggings", "legging", "yoga"}, "Cardigan": {"cardigan", "sweater", "knit"}, "Socks": {"socks", "sock", "feet", "foot"}}
+_GARMENT = {"Hoodie": {"hoodie", "hooded", "sweatshirt"}, "Graphic Tee": {"shirt", "tee", "top", "tshirt"}, "Flannel Shirt": {"shirt", "flannel", "plaid"}, "Denim Jacket": {"jacket", "denim", "jean", "jeans"}, "Joggers": {"jogger", "joggers", "pants", "trousers"}, "Sweater": {"sweater", "jumper", "knit", "pullover"}, "Shorts": {"shorts", "short"}, "Tank Top": {"tank", "top", "sleeveless", "vest"}, "Beanie": {"beanie", "hat", "cap", "knit"}, "Pajama Set": {"pajama", "pajamas", "pyjama", "sleep"}, "Dress": {"dress", "gown"}, "Leggings": {"leggings", "legging", "yoga"}, "Cardigan": {"cardigan", "sweater", "knit"}, "Socks": {"socks", "sock", "feet", "foot"}, "Sneakers": {"sneakers", "sneaker", "shoes", "shoe"}, "Slippers": {"slippers", "slipper"}, "Boots": {"boots", "boot", "shoes"}, "Bucket Hat": {"hat", "cap", "bucket"}, "Baseball Cap": {"cap", "hat"}, "Sunglasses": {"sunglasses", "glasses"}, "Scarf": {"scarf", "scarves"}, "Bathrobe": {"bathrobe", "robe"}}
 def _audience_ok(slug, item, url):
     t = _url_tokens(url)
     kid = bool(t & {"boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "son", "daughter"}) or ("girl" in t and item in {"Dress", "Pajama Set", "Socks", "Beanie"})
@@ -223,13 +223,14 @@ for _slug, _items in _APPAREL_ITEMS.items():
             if _audience_ok(_slug, _item, _url):
                 _pairs.append((_item, _url))
     _pool[_slug] = sorted(dict.fromkeys(_pairs), key=lambda pair: bool(_url_tokens(pair[1]) & _PERSON))
-_EXTRA = {"mens-apparel": ["Socks", "Cardigan"], "womens-apparel": ["Socks", "Joggers", "Beanie", "Flannel Shirt"], "childrens-apparel": ["Leggings", "Cardigan", "Denim Jacket", "Flannel Shirt"]}
+_EXTRA = {"mens-apparel": ["Socks", "Cardigan", "Sneakers", "Slippers", "Boots", "Bucket Hat", "Baseball Cap", "Sunglasses", "Scarf", "Bathrobe", "Pajama Set", "Tank Top"], "womens-apparel": ["Socks", "Joggers", "Beanie", "Flannel Shirt", "Sneakers", "Slippers", "Boots", "Bucket Hat", "Baseball Cap", "Sunglasses", "Scarf", "Bathrobe", "Dress", "Tank Top", "Pajama Set"], "childrens-apparel": ["Leggings", "Cardigan", "Denim Jacket", "Flannel Shirt", "Sneakers", "Slippers", "Boots", "Bucket Hat", "Baseball Cap", "Sunglasses", "Scarf", "Bathrobe", "Dress", "Tank Top", "Pajama Set", "Socks"]}
+_EXTRA_KEYS = {"Pajama Set": ["pajamas sleepwear"], "Socks": ["wool socks"], "Dress": ["summer dress"], "Tank Top": ["tank top apparel"], "Boots": ["boots shoes"]}
 for _slug, _extra in _EXTRA.items():
     for _item in _extra:
-        _key = _PHOTO_ALIASES.get(_item.lower(), _item.lower())
-        for _url in _photos.get(_key, []):
-            if _audience_ok(_slug, _item, _url) and (_item, _url) not in _pool[_slug]:
-                _pool[_slug].append((_item, _url))
+        for _key in _EXTRA_KEYS.get(_item, [_PHOTO_ALIASES.get(_item.lower(), _item.lower())]):
+            for _url in _photos.get(_key, []):
+                if _audience_ok(_slug, _item, _url) and (_item, _url) not in _pool[_slug]:
+                    _pool[_slug].append((_item, _url))
 _PREFIX = {"mens-apparel": "Men's", "womens-apparel": "Women's", "childrens-apparel": "Kids'"}
 _used = set()
 _done = set()
