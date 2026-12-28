@@ -14,7 +14,7 @@ export function Navbar() {
   const [q, setQ] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
-  const [userMenu, setUserMenu] = useState(false);
+  const [userMenu, setUserMenu] = useState(false); const [deptOpen, setDeptOpen] = useState(false); const [departments, setDepartments] = useState([]); useEffect(() => { api.get("/departments").then(({ data }) => setDepartments(Array.isArray(data) ? data : data.departments || [])).catch(() => {}); }, []);
 
   useEffect(() => {
     if (!user) return setUnread(0);
@@ -60,7 +60,7 @@ export function Navbar() {
               </span>
             </Link>
 
-            <form onSubmit={submitSearch} className="hidden md:flex flex-1 max-w-md items-center border-2 border-black">
+            <div className="relative shrink-0"><button type="button" onClick={() => setDeptOpen(!deptOpen)} aria-expanded={deptOpen} data-testid="departments-menu" className="flex items-center gap-1 border-2 border-black bg-[#FFD400] px-3 py-2 font-head font-black uppercase text-sm">☰ Departments</button>{deptOpen && (<div className="absolute left-0 top-full z-50 mt-2 max-h-[70vh] w-80 max-w-[90vw] overflow-y-auto border-2 border-black bg-white shadow-[6px_6px_0_#000]"><Link to="/store" onClick={() => setDeptOpen(false)} className="block border-b-2 border-black px-4 py-3 font-head font-black uppercase hover:bg-[#FFD400]">All Departments</Link>{departments.map((d) => (<Link key={d.slug} to={`/store?department=${d.slug}`} onClick={() => setDeptOpen(false)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-yellow-100"><span>{d.icon} {d.name}</span><span className="shrink-0 text-xs font-bold text-neutral-500">50 items</span></Link>))}</div>)}</div> <form onSubmit={submitSearch} className="hidden md:flex flex-1 max-w-md items-center border-2 border-black">
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
