@@ -90,7 +90,7 @@ export default function Store() {
       {departments.length > 0 && (
         <div className="mb-8">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-500">Browse departments</h2>
+            <h2 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-500">Browse departments</h2> <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold"><Link to="/" className="underline">Home</Link><span>›</span><Link to="/store" className="underline">All Departments</Link>{departmentId && (<><span>›</span><span>{departments.find((d) => d.id === departmentId)?.name}</span></>)}</nav>
           </div>
           <div className="flex flex-wrap gap-2">
             {[['', 'All'], ...departments.map((d) => [d.id, d.name])].map(([id, label]) => (
