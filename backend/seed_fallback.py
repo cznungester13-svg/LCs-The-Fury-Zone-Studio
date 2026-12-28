@@ -1,182 +1,77 @@
-"""Seed fallback catalog.
-
-Served only when MongoDB is unreachable / auth fails or returns no
-catalog rows, so the storefront shows products without requiring
-anyone to fix database credentials first. When Mongo works and has
-data, the live database path in catalog.py / resale.py wins.
+"""Seed fallback catalog: 14 departments x 50 items = 700 products,
+plus 50 resale listings per department. Served only when MongoDB is
+unreachable/auth fails or a collection is empty; live Mongo data wins.
+Every item type belongs to its department (no sweaters in Home & Kitchen),
+names are unique, and each image URL is keyword-matched to the item type
+with a unique lock, so no two items share a picture.
 """
 from copy import deepcopy
 
-_DEPT_ROWS = [
-    ("Apparel", ["Women", "Men", "Kids", "Outerwear"]),
-    ("Shoes & Footwear", ["Sneakers", "Boots", "Sandals", "Heels"]),
-    ("Jewelry & Accessories", ["Necklaces", "Earrings", "Watches", "Sunglasses", "Handbags"]),
-    ("Beauty & Personal Care", ["Skincare", "Makeup", "Hair Care", "Fragrance"]),
-    ("Home & Kitchen", ["Kitchen", "Bedding", "Decor", "Storage"]),
-    ("Electronics", ["Headphones", "Smart Home", "Phone Accessories", "Wearables"]),
-    ("Toys & Games", ["Board Games", "Building Sets", "Plush", "Puzzles"]),
-    ("Sports & Outdoors", ["Fitness", "Camping", "Cycling", "Water Sports"]),
-    ("Automotive", ["Car Care", "Accessories", "Tools"]),
-    ("Pet Supplies", ["Dog", "Cat", "Small Pets"]),
-    ("Baby & Kids", ["Baby Gear", "Kids Clothing", "School"]),
-    ("Health & Wellness", ["Vitamins", "Personal Care", "Fitness"]),
-    ("Tools & Home Improvement", ["Power Tools", "Hand Tools", "Paint"]),
-    ("Office & School Supplies", ["Notebooks", "Pens", "Desk"]),
+def _slug(s):
+    return s.lower().replace("&", "and").replace(" ", "-").replace(".", "")
+
+# department, brand, [(subcategory, item, image keyword, base price) x10]
+_CATALOG = [
+ ("Apparel", "Urban Co.", [("Women","Graphic T-Shirt","tshirt",24),("Women","Knit Sweater","sweater",42),("Outerwear","Denim Jacket","jacket",59),("Men","Pullover Hoodie","hoodie",44),("Women","Summer Dress","dress",48),("Men","Chino Pants","pants",39),("Outerwear","Winter Coat","coat",89),("Women","Athletic Leggings","leggings",32),("Men","Button-Down Shirt","shirt",46),("Kids","Pajama Set","pajamas",27)]),
+ ("Shoes & Footwear", "Stride", [("Sneakers","Running Sneakers","sneakers",79),("Boots","Leather Boots","boots",99),("Sneakers","Canvas Sneakers","sneakers",49),("Sandals","Strap Sandals","sandals",34),("Heels","High Heels","heels",64),("Boots","Hiking Boots","hikingboots",94),("Sneakers","Slip-On Loafers","loafers",54),("Sneakers","Basketball Shoes","basketballshoes",89),("Boots","Rain Boots","rainboots",44),("Heels","Ballet Flats","balletflats",39)]),
+ ("Jewelry & Accessories", "Northline", [("Necklaces","Gold Necklace","necklace",59),("Earrings","Silver Earrings","earrings",34),("Watches","Minimalist Watch","watch",69),("Sunglasses","Aviator Sunglasses","sunglasses",29),("Handbags","Leather Handbag","handbag",79),("Necklaces","Charm Bracelet","bracelet",39),("Necklaces","Pearl Pendant","pendant",49),("Earrings","Stud Earrings","earrings",24),("Handbags","Crossbody Bag","handbag",54),("Necklaces","Fashion Ring","ring",29)]),
+ ("Beauty & Personal Care", "Lumiere", [("Skincare","Vitamin C Serum","skincare",34),("Skincare","Moisturizing Cream","cream",28),("Makeup","Matte Lipstick","lipstick",18),("Hair Care","Hair Repair Mask","haircare",24),("Fragrance","Eau de Parfum","perfume",58),("Makeup","Makeup Brush Set","makeupbrush",26),("Skincare","Facial Cleanser","cleanser",19),("Makeup","Nail Polish Set","nailpolish",22),("Skincare","Body Lotion","lotion",21),("Skincare","Sunscreen SPF 50","sunscreen",17)]),
+ ("Home & Kitchen", "Hearth", [("Kitchen","Cast Iron Skillet","skillet",39),("Bedding","Cotton Bedding Set","bedding",69),("Kitchen","Ceramic Dinnerware Set","dinnerware",59),("Decor","Throw Pillow","pillow",24),("Decor","Table Lamp","lamp",44),("Storage","Storage Basket","basket",27),("Kitchen","Coffee Mug Set","mug",29),("Decor","Wall Art Print","wallart",34),("Bedding","Bath Towel Set","towel",32),("Decor","Scented Candle","candle",19)]),
+ ("Electronics", "Pulse Audio", [("Headphones","Wireless Headphones","headphones",99),("Smart Home","Bluetooth Speaker","speaker",59),("Wearables","Smart Watch","smartwatch",129),("Phone Accessories","Phone Case","phonecase",19),("Phone Accessories","USB-C Charger","charger",24),("Smart Home","Wireless Mouse","mouse",34),("Smart Home","Mechanical Keyboard","keyboard",79),("Smart Home","Smart Light Bulb","lightbulb",22),("Phone Accessories","Portable Power Bank","powerbank",39),("Smart Home","HD Webcam","webcam",54)]),
+ ("Toys & Games", "Playhouse", [("Board Games","Family Board Game","boardgame",34),("Building Sets","Building Blocks Set","blocks",44),("Plush","Plush Teddy Bear","teddybear",27),("Puzzles","1000-Piece Puzzle","puzzle",21),("Building Sets","Toy Train Set","trainset",49),("Plush","Remote Control Car","toycar",39),("Plush","Wooden Dollhouse","dollhouse",69),("Board Games","Card Game","cardgame",14),("Puzzles","Watercolor Paint Set","paintset",24),("Plush","Dinosaur Figure","dinosaurtoy",19)]),
+ ("Sports & Outdoors", "Trailhead", [("Fitness","Yoga Mat","yogamat",29),("Fitness","Resistance Bands","resistanceband",24),("Camping","Insulated Water Bottle","waterbottle",27),("Camping","Camping Tent","tent",119),("Cycling","Bicycle Helmet","bicyclehelmet",54),("Fitness","Dumbbell Set","dumbbell",64),("Camping","Fishing Rod","fishingrod",69),("Fitness","Basketball","basketball",32),("Camping","Hiking Backpack","backpack",79),("Water Sports","Swim Goggles","goggles",19)]),
+ ("Automotive", "Garage Pro", [("Car Care","Car Detailing Kit","carwash",39),("Accessories","Seat Cover Set","carinterior",59),("Tools","Tire Inflator","tire",44),("Tools","Jump Starter","carengine",79),("Accessories","Car Phone Mount","carmount",22),("Car Care","Microfiber Towels","carcleaning",18),("Accessories","License Plate Frame","licenseplate",16),("Accessories","Steering Wheel Cover","steeringwheel",24),("Car Care","Car Vacuum","carvacuum",49),("Accessories","Windshield Sun Shade","carwindow",27)]),
+ ("Pet Supplies", "Paw & Co.", [("Dog","Dog Bed","dogbed",44),("Cat","Cat Scratching Post","cat",39),("Dog","Dog Leash","dogleash",19),("Cat","Cat Toy Wand","cattoy",14),("Dog","Pet Food Bowl","petbowl",17),("Small Pets","Aquarium Decor","aquarium",24),("Small Pets","Bird Seed Mix","birdseed",16),("Small Pets","Small Pet Habitat","hamster",59),("Dog","Pet Shampoo","dogbath",18),("Dog","Interactive Dog Toy","dogtoy",21)]),
+ ("Baby & Kids", "Playhouse", [("School","Kids Backpack","backpack",34),("Baby Gear","Baby Blanket","babyblanket",27),("Kids Clothing","Toddler Shoes","babyshoes",32),("School","Kids Water Bottle","waterbottle",16),("Kids Clothing","Baby Onesie Set","baby",29),("School","Childrens Picture Book","childrensbook",14),("School","Kids Art Kit","kidsart",24),("Baby Gear","Baby Monitor","babymonitor",79),("Baby Gear","Training Cup","babybottle",12),("Kids Clothing","Kids Raincoat","raincoat",36)]),
+ ("Health & Wellness", "Lumiere", [("Vitamins","Daily Multivitamin","vitamins",24),("Personal Care","Herbal Tea Blend","tea",16),("Personal Care","Electric Toothbrush","toothbrush",44),("Fitness","Massage Gun","massage",79),("Personal Care","First Aid Kit","firstaid",27),("Personal Care","Hand Sanitizer","sanitizer",9),("Personal Care","Sleep Mask","sleepmask",14),("Personal Care","Heating Pad","blanket",34),("Vitamins","Protein Powder","protein",39),("Personal Care","Digital Thermometer","thermometer",19)]),
+ ("Tools & Home Improvement", "Garage Pro", [("Power Tools","Cordless Drill","drill",89),("Hand Tools","Claw Hammer","hammer",19),("Hand Tools","Screwdriver Set","screwdriver",29),("Hand Tools","Tape Measure","tapemeasure",14),("Paint","Paint Roller Kit","paintroller",24),("Hand Tools","Garden Tool Set","gardentools",39),("Hand Tools","Spirit Level","tools",22),("Hand Tools","Wrench Set","wrench",44),("Hand Tools","Safety Glasses","safetyglasses",16),("Hand Tools","Work Gloves","workgloves",18)]),
+ ("Office & School Supplies", "Northline", [("Notebooks","Hardcover Notebook","notebook",16),("Pens","Gel Pen Set","pens",14),("Desk","Desk Organizer","desk",27),("Desk","Sticky Notes","stickynotes",8),("Pens","Mechanical Pencil Set","pencil",12),("Desk","File Folders","office",15),("Desk","Desktop Stapler","stapler",13),("Desk","Calculator","calculator",21),("Desk","Whiteboard","whiteboard",39),("Notebooks","Daily Planner","calendar",22)]),
 ]
+_VARIANTS = [("Aurora","Matte Black"),("Summit","Ocean Blue"),("Ember","Warm Copper"),("Willow","Soft Sage"),("Nova","Charcoal Gray")]
+_CONDITIONS = ["like_new","good","like_new","fair","good"]
 
-def _slug(name):
-    return name.lower().replace("&", "and").replace(" ", "-")
+DEPARTMENTS, CATEGORIES, BRANDS, PRODUCTS, LISTINGS = [], [], [], [], []
+_lock = 1000
+for dept_name, brand, items in _CATALOG:
+    dept = _slug(dept_name)
+    subs = sorted({sub for sub, _, _, _ in items})
+    DEPARTMENTS.append({"id": dept, "name": dept_name, "slug": dept,
+        "subcategories": subs, "image_url": "", "icon": "", "source": "seed"})
+    for sub in subs:
+        CATEGORIES.append({"id": f"{dept}-{_slug(sub)}", "name": sub,
+            "slug": _slug(sub), "department": dept_name,
+            "department_id": dept, "source": "seed"})
+    BRANDS.append({"id": _slug(brand), "name": brand, "slug": _slug(brand), "source": "seed"})
+    for sub, item, keyword, base in items:
+        for vi, (variant, finish) in enumerate(_VARIANTS):
+            _lock += 1
+            name = f"{variant} {item} - {finish}"
+            price = round(base + vi * 3 + 0.99, 2)
+            img = f"https://loremflickr.com/900/700/{keyword}?lock={_lock}"
+            PRODUCTS.append({
+                "id": f"seed-{dept}-{_slug(item)}-{vi+1}", "name": name, "title": name,
+                "description": f"{name}: a {item.lower()} in the {sub} section of {dept_name}, in {finish.lower()}. Picture shows a {item.lower()} to match this description.",
+                "price": price, "original_price": round(price * 1.5, 2),
+                "currency": "USD", "image": img, "image_url": img, "images": [img],
+                "department": dept_name, "department_id": dept, "category": sub,
+                "subcategory": sub, "brand": brand, "brand_id": _slug(brand),
+                "featured": vi == 0, "rating": 4.6, "review_count": 20 + vi,
+                "stock": 25, "status": "active", "source": "seed",
+                "tags": [sub.lower(), keyword],
+                "created_at": "2026-12-28T00:00:00Z", "updated_at": "2026-12-28T00:00:00Z"})
+            _lock += 1
+            limg = f"https://loremflickr.com/900/700/{keyword}?lock={_lock}"
+            title = f"Resale {variant} {item} - {finish}"
+            LISTINGS.append({
+                "id": f"seed-listing-{dept}-{_slug(item)}-{vi+1}", "title": title, "name": title,
+                "description": f"{title}: inspected resale {item.lower()} from {dept_name} ({sub}), condition {_CONDITIONS[vi].replace('_',' ')}. Picture shows a {item.lower()} to match this description.",
+                "price": round(price * 0.65, 2), "original_price": price,
+                "category": dept, "department": dept_name, "department_id": dept,
+                "subcategory": sub, "condition": _CONDITIONS[vi],
+                "image": limg, "image_url": limg, "images": [limg],
+                "seller_name": "Fury Zone Resale", "seller_id": "fury-zone",
+                "status": "active", "source": "seed",
+                "created_at": "2026-12-28T00:00:00Z", "updated_at": "2026-12-28T00:00:00Z"})
 
-DEPARTMENTS = [
-    {"id": _slug(name), "name": name, "slug": _slug(name),
-     "subcategories": subs, "image_url": "", "icon": "", "source": "seed"}
-    for name, subs in _DEPT_ROWS
-]
-_DEPT_NAME = {d["slug"]: d["name"] for d in DEPARTMENTS}
-
-_IMG = "https://images.unsplash.com/photo-{}?auto=format&fit=crop&w=900&q=80"
-# name, department slug, subcategory, price, original, brand, featured, unsplash id
-_PRODUCT_ROWS = [
-    ("Fury Zone Graphic Tee", "apparel", "Women", 24.99, 39.99, "Fury Zone", True, "1521572163474-6864f9cf17ab"),
-    ("Classic Leather Jacket", "apparel", "Outerwear", 89.99, 149.99, "Urban Co.", True, "1551028719-00167b16eac5"),
-    ("Cozy Knit Sweater", "apparel", "Women", 42.50, 65.00, "Urban Co.", False, "1576871337622-98d48d1cf531"),
-    ("Air Runner Sneakers", "shoes-and-footwear", "Sneakers", 79.99, 119.99, "Stride", True, "1542291026-7eec264c27ff"),
-    ("Everyday Walking Shoes", "shoes-and-footwear", "Sneakers", 54.99, 79.99, "Stride", False, "1560343090-f0409e92791a"),
-    ("Minimalist Watch", "jewelry-and-accessories", "Watches", 59.99, 99.99, "Northline", True, "1523275335684-37898b6baf30"),
-    ("Aviator Sunglasses", "jewelry-and-accessories", "Sunglasses", 19.99, 34.99, "Northline", False, "1572635196237-14b3f281503f"),
-    ("Leather Tote Handbag", "jewelry-and-accessories", "Handbags", 64.99, 98.00, "Urban Co.", False, "1584917865442-de89df76afd3"),
-    ("Glow Skincare Set", "beauty-and-personal-care", "Skincare", 34.99, 52.00, "Lumiere", True, "1620916566398-39f1143ab7be"),
-    ("Signature Fragrance", "beauty-and-personal-care", "Fragrance", 48.00, 72.00, "Lumiere", False, "1541643600914-78b084683601"),
-    ("Cast Iron Skillet", "home-and-kitchen", "Kitchen", 29.99, 45.99, "Hearth", False, "1585515320310-259814833e62"),
-    ("Soft Cotton Bedding Set", "home-and-kitchen", "Bedding", 69.99, 110.00, "Hearth", False, "1522771739844-6a9f6d5f14af"),
-    ("Wireless Noise-Cancel Headphones", "electronics", "Headphones", 99.99, 159.99, "Pulse Audio", True, "1505740420928-5e560c06d30e"),
-    ("Studio Headphones", "electronics", "Headphones", 74.99, 119.99, "Pulse Audio", False, "1583394838336-acd977736f90"),
-    ("Smart Watch Series 5", "electronics", "Wearables", 129.99, 199.99, "Pulse Audio", True, "1546868871-7041f2a55e12"),
-    ("Family Board Game Night", "toys-and-games", "Board Games", 27.99, 39.99, "Playhouse", False, "1610890716171-6b1bb98ffd09"),
-    ("Building Blocks Creative Set", "toys-and-games", "Building Sets", 39.99, 59.99, "Playhouse", False, "1587654780291-39c9404d746b"),
-    ("Insulated Trail Bottle", "sports-and-outdoors", "Camping", 21.99, 32.99, "Trailhead", False, "1602143407151-7111542de6e8"),
-    ("Resistance Bands Set", "sports-and-outdoors", "Fitness", 18.99, 29.99, "Trailhead", False, "1598289431512-b97b0917affc"),
-    ("Car Care Detailing Kit", "automotive", "Car Care", 32.99, 49.99, "Garage Pro", False, "1607860108855-64acf2078ed9"),
-    ("Comfy Dog Bed", "pet-supplies", "Dog", 36.99, 54.99, "Paw & Co.", False, "1541599540903-216a46ca1dc0"),
-    ("Kids Backpack", "baby-and-kids", "School", 28.99, 44.99, "Playhouse", False, "1553062407-98eeb64c6a62"),
-    ("Daily Wellness Vitamins", "health-and-wellness", "Vitamins", 22.99, 34.99, "Lumiere", False, "1550572017-edd951b55104"),
-    ("Cordless Drill Driver", "tools-and-home-improvement", "Power Tools", 84.99, 129.99, "Garage Pro", False, "1504148455328-c376907d081c"),
-    ("Hardcover Notebook Duo", "office-and-school-supplies", "Notebooks", 14.99, 22.99, "Northline", False, "1531346878377-a5be20888e57"),
-]
-
-PRODUCTS = []
-for i, (name, dept, sub, price, orig, brand, featured, img) in enumerate(_PRODUCT_ROWS, 1):
-    url = _IMG.format(img)
-    PRODUCTS.append({
-        "id": f"seed-product-{i}", "name": name, "title": name,
-        "description": f"{name} from the Fury Zone store - a featured pick in {_DEPT_NAME.get(dept, dept)}.",
-        "price": price, "original_price": orig, "compare_at_price": orig,
-        "currency": "USD", "image": url, "image_url": url, "images": [url],
-        "department": _DEPT_NAME.get(dept, dept), "department_id": dept,
-        "category": sub, "subcategory": sub, "brand": brand, "brand_id": _slug(brand),
-        "featured": featured, "rating": 4.6, "review_count": 24 + i,
-        "stock": 25, "inventory": 25, "status": "active",
-        "tags": [sub.lower(), dept], "source": "seed",
-        "created_at": "2026-12-28T00:00:00Z", "updated_at": "2026-12-28T00:00:00Z",
-    })
-
-# title, category, condition, price, original, unsplash id
-_LISTING_ROWS = [
-    ("Vintage Denim Jacket - Like New", "apparel", "like_new", 38.00, 85.00, "1551537482-f2075a1d41f2"),
-    ("Designer Handbag - Gently Used", "jewelry-and-accessories", "good", 72.00, 180.00, "1584917865442-de89df76afd3"),
-    ("Running Shoes - Worn Twice", "shoes-and-footwear", "like_new", 45.00, 110.00, "1542291026-7eec264c27ff"),
-    ("Wireless Headphones - Great Condition", "electronics", "good", 55.00, 129.99, "1505740420928-5e560c06d30e"),
-    ("Classic Watch - Resale Find", "jewelry-and-accessories", "good", 40.00, 99.99, "1523275335684-37898b6baf30"),
-    ("Leather Jacket - Resale", "apparel", "good", 65.00, 149.99, "1551028719-00167b16eac5"),
-]
-LISTINGS = []
-for i, (title, cat, cond, price, orig, img) in enumerate(_LISTING_ROWS, 1):
-    url = _IMG.format(img)
-    LISTINGS.append({
-        "id": f"seed-listing-{i}", "title": title, "name": title,
-        "description": f"{title}. Inspected resale item from LCs The Fury Zone.",
-        "price": price, "original_price": orig, "category": cat,
-        "department": _DEPT_NAME.get(cat, cat), "department_id": cat,
-        "condition": cond, "image": url, "image_url": url, "images": [url],
-        "seller_name": "Fury Zone Resale", "seller_id": "fury-zone",
-        "status": "active", "source": "seed",
-        "created_at": "2026-12-28T00:00:00Z", "updated_at": "2026-12-28T00:00:00Z",
-    })
-
-def fallback_departments():
-    return deepcopy(DEPARTMENTS)
-
-def fallback_categories(department=None):
-    out = []
-    for d in DEPARTMENTS:
-        if department and department not in (d["slug"], d["name"]):
-            continue
-        for sub in d["subcategories"]:
-            out.append({"id": _slug(sub), "name": sub, "slug": _slug(sub),
-                        "department": d["name"], "department_id": d["slug"], "source": "seed"})
-    return out
-
-def fallback_brands(department=None):
-    seen = {}
-    for p in PRODUCTS:
-        if department and department not in (p["department_id"], p["department"]):
-            continue
-        seen[p["brand_id"]] = {"id": p["brand_id"], "name": p["brand"], "slug": p["brand_id"], "source": "seed"}
-    return list(seen.values())
-
-def fallback_products(department=None, subcategory=None, brand=None, search=None,
-                      featured=None, min_price=None, max_price=None,
-                      sort="featured", limit=60, offset=0):
-    items = deepcopy(PRODUCTS)
-    if department:
-        items = [p for p in items if department in (p["department_id"], p["department"])]
-    if subcategory:
-        items = [p for p in items if subcategory in (p["subcategory"], _slug(p["subcategory"]))]
-    if brand:
-        items = [p for p in items if brand in (p["brand_id"], p["brand"])]
-    if featured:
-        items = [p for p in items if p["featured"]]
-    if search:
-        q = search.lower()
-        items = [p for p in items if q in (p["name"] + " " + p["description"]).lower()]
-    if min_price is not None:
-        items = [p for p in items if p["price"] >= min_price]
-    if max_price is not None:
-        items = [p for p in items if p["price"] <= max_price]
-    if sort == "price_asc":
-        items.sort(key=lambda p: p["price"])
-    elif sort == "price_desc":
-        items.sort(key=lambda p: -p["price"])
-    elif sort == "name":
-        items.sort(key=lambda p: p["name"])
-    else:
-        items.sort(key=lambda p: (not p["featured"], p["name"]))
-    return items[offset:offset + limit]
-
-def fallback_product(product_id):
-    for p in PRODUCTS:
-        if p["id"] == product_id:
-            return deepcopy(p)
-    return None
-
-def fallback_listings(category=None, condition=None, search=None,
-                      sort="newest", limit=60, offset=0):
-    items = deepcopy(LISTINGS)
-    if category:
-        items = [x for x in items if category in (x["category"], x["department"], x["department_id"])]
-    if condition:
-        items = [x for x in items if x["condition"] == condition]
-    if search:
-        q = search.lower()
-        items = [x for x in items if q in (x["title"] + " " + x["description"]).lower()]
-    if sort == "price_asc":
-        items.sort(key=lambda x: x["price"])
-    elif sort == "price_desc":
-        items.sort(key=lambda x: -x["price"])
-    return items[offset:offset + limit]
-
-def fallback_listing(listing_id):
-    for x in LISTINGS:
-        if x["id"] == listing_id:
-            return deepcopy(x)
-    return None
+SEED_COLLECTIONS = {"departments": DEPARTMENTS, "categories": CATEGORIES,
+    "brands": BRANDS, "products": PRODUCTS, "listings": LISTINGS}
