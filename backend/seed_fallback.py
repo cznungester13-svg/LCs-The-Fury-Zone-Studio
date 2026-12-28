@@ -75,3 +75,10 @@ for dept_name, brand, items in _CATALOG:
 
 SEED_COLLECTIONS = {"departments": DEPARTMENTS, "categories": CATEGORIES,
     "brands": BRANDS, "products": PRODUCTS, "listings": LISTINGS}
+
+for _l in LISTINGS:
+    _l["category_id"] = _l["department_id"]
+SEED_COLLECTIONS["resale_listings"] = LISTINGS
+SEED_COLLECTIONS["reviews"] = []
+SEED_COLLECTIONS["users"] = [{"id": "fury-zone", "full_name": "Fury Zone Resale", "source": "seed"}]
+SEED_COLLECTIONS["seller_profiles"] = [{"user_id": "fury-zone", "store_name": "Fury Zone Resale", "source": "seed"}]
