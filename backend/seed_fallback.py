@@ -14,7 +14,7 @@ from urllib.parse import quote
 _ADJ = ["Cozy","Vintage","Premium","Deluxe","Classic","Retro","Mini","Portable","Handmade","Eco","Soft","Ultra","Compact","Trendy","Essential","Signature","Everyday","Bold","Sleek","Cute"]
 # name, slug, (min,max price), subcats, emoji, [item types] -- from seed.py
 _DEPTS = [
- ("Apparel","apparel",(2.99,16.99),["Men's","Women's","Kids"],"👕",["Hoodie","Graphic Tee","Leggings","Pajama Set","Socks","Denim Jacket","Flannel Shirt","Joggers","Sweater","Dress","Shorts","Tank Top","Cardigan","Beanie"]),
+ ("Men's Apparel","mens-apparel",(4.99,24.99),["Men's"],"👕",["Hoodie","Graphic Tee","Flannel Shirt","Denim Jacket","Joggers","Sweater","Shorts","Tank Top","Beanie","Pajama Set"]),("Women's Apparel","womens-apparel",(4.99,24.99),["Women's"],"👗",["Dress","Leggings","Cardigan","Sweater","Hoodie","Graphic Tee","Tank Top","Shorts","Pajama Set","Denim Jacket"]),("Children's Apparel","childrens-apparel",(3.99,19.99),["Kids'"],"🧒",["Hoodie","Graphic Tee","Pajama Set","Dress","Sweater","Shorts","Tank Top","Beanie","Joggers","Socks"]),
  ("Shoes, Handbags & Accessories","shoes-accessories",(3.99,18.99),["Men's","Women's","Kids"],"👟",["Sneakers","Handbag","Tote Bag","Slippers","Bucket Hat","Sunglasses","Wallet","Boots","Backpack","Belt","Scarf","Watch","Cap","Crossbody Bag"]),
  ("Health & Beauty","health-beauty",(1.99,14.99),None,"💄",["Nail Polish","UV Nail Lamp","Face Roller","Makeup Sponge","Foot Mask","Scalp Massager","Facial Brush","Lip Balm","Skincare Serum","Hair Clips","Perfume","Eyeshadow Palette","Hand Cream","Bath Bomb"]),
  ("Home & Garden","home-garden",(2.49,15.99),None,"🌻",["Solar Garden Light","Plant Mister","Pruning Shears","Hanging Planter","Seed Tray","Wind Chime","Watering Can","Garden Gloves","Flower Pot","Bird Feeder","Succulent","Garden Hose","Outdoor Lantern","Trowel"]),
@@ -115,7 +115,7 @@ import re as _re
 import urllib.request as _urlreq
 
 _PHOTO_ALIASES = {"graphic tee": "t-shirt", "pajama set": "pajamas", "cap": "baseball cap", "uv nail lamp": "nail lamp", "rc car": "remote control car", "led strip": "led strip lights", "faux plant": "artificial plant", "sage smudge stick": "sage smudge", "party balloons": "balloons", "confetti poppers": "confetti", "funny mug": "mug", "fake mustache": "mustache", "party hats": "party hat"}
-_DEPT_PHOTO_ITEM = {"Apparel": "Hoodie", "Shoes, Handbags & Accessories": "Sneakers", "Health & Beauty": "Perfume", "Home & Garden": "Watering Can", "Tools & Home Improvement": "Hammer", "Office & School Supplies": "Calculator", "Jewelry": "Necklace", "Technology & Gadgets": "Headphones", "Hobbies, Arts & Crafts": "Paint Brushes", "Automotive & E-Bike Accessories": "Car Phone Mount", "Bed & Bath": "Pillow", "Home Decor": "Table Lamp", "Wicca & Wiccan Supplies": "Crystal Ball", "Camping & Outdoor Entertainment": "Tent", "Children's Toys & Entertainment": "Plush Toy", "Collectibles & Oddities": "Vinyl Figure", "Gag Gifts & Party Supplies": "Party Balloons"}
+_DEPT_PHOTO_ITEM = {"Men's Apparel": "Hoodie", "Women's Apparel": "Dress", "Children's Apparel": "Hoodie", "Shoes, Handbags & Accessories": "Sneakers", "Health & Beauty": "Perfume", "Home & Garden": "Watering Can", "Tools & Home Improvement": "Hammer", "Office & School Supplies": "Calculator", "Jewelry": "Necklace", "Technology & Gadgets": "Headphones", "Hobbies, Arts & Crafts": "Paint Brushes", "Automotive & E-Bike Accessories": "Car Phone Mount", "Bed & Bath": "Pillow", "Home Decor": "Table Lamp", "Wicca & Wiccan Supplies": "Crystal Ball", "Camping & Outdoor Entertainment": "Tent", "Children's Toys & Entertainment": "Plush Toy", "Collectibles & Oddities": "Vinyl Figure", "Gag Gifts & Party Supplies": "Party Balloons"}
 _PHOTOS = None
 
 
@@ -191,3 +191,71 @@ for _idx, _d in enumerate(DEPARTMENTS):
     _photo = _photo_for(_d["name"], _d["name"], _idx)
     if _photo:
         _d["image"] = _d["image_url"] = _photo
+
+# --- Apparel split (Candy): Men's / Women's / Children's (Boys & Girls), 50 each.
+# Photos are re-picked from the real-photo cache by filename audience tokens
+# (man/woman/boy/girl/kid) or neutral garment-only shots, unique per item,
+# and the item name follows the photo so picture and description match.
+_APPAREL_ITEMS = {"mens-apparel": ["Hoodie", "Graphic Tee", "Flannel Shirt", "Denim Jacket", "Joggers", "Sweater", "Shorts", "Tank Top", "Beanie", "Pajama Set"], "womens-apparel": ["Dress", "Leggings", "Cardigan", "Sweater", "Hoodie", "Graphic Tee", "Tank Top", "Shorts", "Pajama Set", "Denim Jacket"], "childrens-apparel": ["Hoodie", "Graphic Tee", "Pajama Set", "Dress", "Sweater", "Shorts", "Tank Top", "Beanie", "Joggers", "Socks"]}
+_CHIP = {"Hoodie": "Hoodies", "Graphic Tee": "T-Shirts", "Flannel Shirt": "Shirts", "Denim Jacket": "Jackets", "Joggers": "Pants", "Sweater": "Sweaters", "Shorts": "Shorts", "Tank Top": "Tank Tops", "Beanie": "Hats", "Pajama Set": "Pajamas", "Dress": "Dresses", "Leggings": "Leggings", "Cardigan": "Cardigans", "Socks": "Socks"}
+_COLORS = ["Black", "White", "Navy", "Gray", "Red"]
+_PERSON = {"man", "men", "male", "guy", "guys", "mens", "woman", "women", "female", "lady", "ladies", "girl", "girls", "boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "people", "person", "model", "family", "couple", "son", "daughter"}
+def _url_tokens(url):
+    return set(_re.split("[^a-z0-9]+", url.lower()))
+def _audience_ok(slug, item, url):
+    t = _url_tokens(url)
+    kid = bool(t & {"boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "son", "daughter"}) or ("girl" in t and item in {"Dress", "Pajama Set", "Socks", "Beanie"})
+    man = bool(t & {"man", "men", "male", "guy", "guys", "mens"}) and not kid and not (t & {"woman", "women", "female", "lady", "girl", "girls"})
+    woman = bool(t & {"woman", "women", "female", "lady", "ladies", "girl", "girls"}) and not kid and not (t & {"man", "men", "male"})
+    neutral = not (t & _PERSON)
+    return {"mens-apparel": man or neutral, "womens-apparel": woman or neutral, "childrens-apparel": kid or neutral}[slug]
+_photos = _load_photos()
+_pool = {}
+for _slug, _items in _APPAREL_ITEMS.items():
+    _pairs = []
+    for _item in _items:
+        _key = _PHOTO_ALIASES.get(_item.lower(), _item.lower())
+        for _url in _photos.get(_key, []):
+            if _audience_ok(_slug, _item, _url):
+                _pairs.append((_item, _url))
+    _pool[_slug] = sorted(dict.fromkeys(_pairs), key=lambda pair: bool(_url_tokens(pair[1]) & _PERSON))
+_EXTRA = {"mens-apparel": ["Socks", "Cardigan"], "womens-apparel": ["Socks", "Joggers", "Beanie", "Flannel Shirt"], "childrens-apparel": ["Leggings", "Cardigan", "Denim Jacket", "Flannel Shirt"]}
+for _slug, _extra in _EXTRA.items():
+    for _item in _extra:
+        _key = _PHOTO_ALIASES.get(_item.lower(), _item.lower())
+        for _url in _photos.get(_key, []):
+            if _audience_ok(_slug, _item, _url) and (_item, _url) not in _pool[_slug]:
+                _pool[_slug].append((_item, _url))
+_PREFIX = {"mens-apparel": "Men's", "womens-apparel": "Women's", "childrens-apparel": "Kids'"}
+_used = set()
+for _slug in ["childrens-apparel", "mens-apparel", "womens-apparel"]:
+    _dept_products = [p for p in PRODUCTS if p.get("department_id") == _slug] + [p for p in LISTINGS if p.get("department_id") == _slug]
+    _seen = set()
+    for _i, _p in enumerate(_dept_products):
+        _want = max((t for t in _APPAREL_ITEMS[_slug] if t in _p["title"]), key=len, default=_APPAREL_ITEMS[_slug][0])
+        _choice = next((pair for pair in _pool[_slug] if pair[0] == _want and pair[1] not in _used), None) or next((pair for pair in _pool[_slug] if pair[1] not in _used), None)
+        if not _choice:
+            continue
+        _item, _url = _choice
+        _used.add(_url)
+        _prefix = _PREFIX[_slug]
+        if _slug == "childrens-apparel":
+            _t = _url_tokens(_url)
+            _prefix = "Girls'" if (_item == "Dress" or _t & {"girl", "girls", "daughter"}) else "Boys'" if (_t & {"boy", "boys", "son"}) else ("Girls'" if _i % 2 else "Boys'")
+        _adj = _p["title"].split()[1] if len(_p["title"].split()) > 1 else "Classic"
+        _title = f"{_prefix} {_COLORS[(_i // 10) % len(_COLORS)]} {_adj} {_item}"
+        if _title in _seen:
+            _title = f"{_title} Style {_i + 1}"
+        _seen.add(_title)
+        _p["title"] = _p["name"] = _title
+        _p["description"] = f"{_title} from LCs The Fury Zone {_p['department']} department. Comfortable everyday style, quality checked before shipping."
+        _p["subcategory"] = _CHIP[_item]
+        _p["image"] = _p["image_url"] = _url
+        _p["images"] = [_url]
+        _p["tags"] = [_slug, _item.lower(), _CHIP[_item].lower(), _prefix.lower()]
+    for _d in DEPARTMENTS:
+        if _d.get("slug") == _slug:
+            _d["subcategories"] = list(dict.fromkeys(_CHIP[t] for t in _APPAREL_ITEMS[_slug] + _EXTRA[_slug]))
+            if _dept_products:
+                _d["image"] = _d["image_url"] = _dept_products[0]["image_url"]
+

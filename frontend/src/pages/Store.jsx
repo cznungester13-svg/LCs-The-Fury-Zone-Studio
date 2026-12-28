@@ -41,6 +41,8 @@ export default function Store() {
   const [products, setProducts] = useState(null);
   const [departmentId, setDepartmentId] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [sub, setSub] = useState("All");
+  useEffect(() => { setSub("All"); }, [deptSlug]);
   const [sort, setSort] = useState("newest");
 
   // Load departments once (for the filter dropdown + slug resolution)
@@ -76,6 +78,11 @@ export default function Store() {
   useEffect(() => { load(); }, [load]);
 
   const deptOptions = [["", "All departments"], ...departments.map((d) => [d.id, d.name])];
+  const apparelSlugs = ["mens-apparel", "womens-apparel", "childrens-apparel"];
+  const isApparel = apparelSlugs.includes(deptSlug) || apparelSlugs.includes(departmentId);
+  const deptName = departments.find((d) => d.id === departmentId)?.name || "Apparel";
+  const subcats = [...new Set((products || []).map((p) => p.subcategory).filter(Boolean))];
+  const shown = (products || []).filter((p) => sub === "All" || p.subcategory === sub);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -109,7 +116,14 @@ export default function Store() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[240px_1fr] gap-8">
+      {isApparel && (<section data-testid="apparel-category-header" className="mb-8 border-2 border-black bg-gradient-to-r from-orange-50 via-white to-rose-50 p-4 sm:p-6 brutal-shadow">
+<h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight">{deptName}</h2>
+<p className="mt-1 text-sm text-zinc-600">{deptName === "Children's Apparel" ? "Boys & girls styles — hoodies, tees, dresses, pajamas and more." : deptName === "Women's Apparel" ? "Dresses, tops, leggings, sweaters and everyday favorites." : "Hoodies, tees, shirts, jackets and everyday favorites."} {(products || []).length} styles to browse.</p>
+<div className="mt-4 flex flex-wrap gap-2">{[["mens-apparel", "Men's"], ["womens-apparel", "Women's"], ["childrens-apparel", "Children's (Boys & Girls)"]].map(([slug, label]) => (<Link key={slug} to={"/store?department=" + slug} className={"border-2 border-black px-3 py-1.5 text-xs font-black uppercase " + ((deptSlug === slug || departmentId === slug) ? "bg-black text-white" : "bg-white")}>{label}</Link>))}</div>
+<div className="mt-3 flex gap-2 overflow-x-auto pb-1" data-testid="apparel-subcategory-chips">{["All", ...subcats].map((c) => (<button key={c} type="button" onClick={() => setSub(c)} className={"shrink-0 rounded-full border-2 border-black px-3 py-1.5 text-xs font-black uppercase " + (sub === c ? "bg-[#FF3B30] text-white" : "bg-white hover:bg-zinc-100")}>{c}</button>))}</div>
+<p className="mt-2 text-xs font-bold text-zinc-500">Showing {shown.length} of {(products || []).length} styles</p>
+</section>)}
+<div className="grid lg:grid-cols-[240px_1fr] gap-8">
         <aside className="space-y-6">
           <div className="flex items-center gap-2 font-black uppercase"><SlidersHorizontal size={18} /> Filters</div>
           <div>
@@ -138,11 +152,11 @@ export default function Store() {
           </div>
           {products === null ? (
             <Spinner />
-          ) : products.length === 0 ? (
+          ) : shown.length === 0 ? (
             <EmptyState title="No products found" subtitle="Try a different search or filter." action={<Link to="/store"><Btn>Reset</Btn></Link>} />
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6" data-testid="store-grid">
-              {products.map((p) => <ProductCard key={p.id} product={p} />)}
+              {shown.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           )}
         </div>

@@ -40,6 +40,7 @@ export function ProductCard({ product = {} }) {
           <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
           <span className="font-bold text-zinc-900">{product.rating || "5.0"}</span>
           {product.review_count ? <span>({product.review_count})</span> : null}
+          {product.sold_count ? <span className="font-bold text-zinc-500">{product.sold_count} sold</span> : null}
         </div>
         <div className="mt-auto pt-2 flex items-center justify-between">
           <span className="font-black text-lg">{currency(product.price)}</span>
