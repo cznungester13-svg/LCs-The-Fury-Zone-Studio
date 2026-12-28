@@ -96,3 +96,11 @@ SEED_COLLECTIONS = {"departments": DEPARTMENTS, "categories": CATEGORIES,
     "resale_listings": LISTINGS, "reviews": [],
     "users": [{"id": "fury-zone", "full_name": "Fury Zone Resale", "source": "seed"}],
     "seller_profiles": [{"user_id": "fury-zone", "store_name": "Fury Zone Resale", "source": "seed"}]}
+
+_ICON_RULES = [("Handbag","👜"),("Crossbody","👜"),("Tote","👜"),("Backpack","🎒"),("Wallet","👛"),("Watch","⌚"),("Sunglasses","🕶️"),("Boots","🥾"),("Sneakers","👟"),("Slippers","🩴"),("Hat","🧢"),("Cap","🧢"),("Beanie","🧢"),("Scarf","🧣"),("Belt","👖"),("Dress","👗"),("Sweater","🧶"),("Cardigan","🧶"),("Hoodie","🧥"),("Jacket","🧥"),("Tee","👕"),("Shirt","👔"),("Tank","👕"),("Leggings","👖"),("Joggers","👖"),("Shorts","🩳"),("Socks","🧦"),("Pajama","🌙"),("Necklace","📿"),("Ring","💍"),("Earrings","💎"),("Bracelet","📿"),("Candle","🕯️"),("Crystal","🔮"),("Tarot","🃏"),("Tent","⛺"),("Hammock","🏕️"),("Lantern","🏮"),("Mug","☕"),("Balloon","🎈"),("Plant","🪴"),("Succulent","🌵"),("Flower","🌸"),("Seed","🌱"),("Hose","💧"),("Bird","🐦"),("Book","📚"),("Notebook","📓"),("Pen","🖊️"),("Pencil","✏️"),("Scissors","✂️"),("Calculator","🧮"),("Headphones","🎧"),("Earbuds","🎧"),("Speaker","🔊"),("Keyboard","⌨️"),("Mouse","🖱️"),("Phone","📱"),("Charger","🔌"),("Cable","🔌"),("Camera","📷"),("Webcam","📷"),("Drill","🛠️"),("Hammer","🔨"),("Wrench","🔧"),("Screwdriver","🪛"),("Flashlight","🔦"),("Headlamp","🔦"),("Gloves","🧤"),("Towel","🏖️"),("Pillow","🛏️"),("Blanket","🛏️"),("Sheets","🛏️"),("Duvet","🛏️"),("Mirror","🪞"),("Clock","🕰️"),("Vase","🏺"),("Rug","🧶"),("Lamp","💡"),("Yarn","🧶"),("Paint","🎨"),("Markers","🖍️"),("Beads","📿"),("Canvas","🖼️"),("Car","🚗"),("Bike","🚲"),("Helmet","🪖"),("Toy","🧸"),("Plush","🧸"),("Puzzle","🧩"),("Blocks","🧱"),("Kite","🪁"),("Coin","🪙"),("Pin","📌"),("Cards","🃏"),("Perfume","🧴"),("Lip","💄"),("Nail","💅"),("Serum","🧴"),("Cream","🧴")]
+for _idx, _p in enumerate(PRODUCTS + LISTINGS):
+    _item = next((t for _, _, _, _, _, _types in _DEPTS for t in _types if t in _p["title"]), _p["department"])
+    _icon = next((e for k, e in _ICON_RULES if k in _item), "🛍️")
+    _img = _picture(_icon, _item, _p["title"], _idx + 7)
+    _p["image"] = _p["image_url"] = _img
+    _p["images"] = [_img]
