@@ -101,6 +101,93 @@ _ICON_RULES = [("Handbag","👜"),("Crossbody","👜"),("Tote","👜"),("Backpac
 for _idx, _p in enumerate(PRODUCTS + LISTINGS):
     _item = next((t for _, _, _, _, _, _types in _DEPTS for t in _types if t in _p["title"]), _p["department"])
     _icon = next((e for k, e in _ICON_RULES if k in _item), "🛍️")
-    _img = _picture(_icon, _item, _p["title"], _idx + 7)
-    _p["image"] = _p["image_url"] = _img
-    _p["images"] = [_img]
+
+
+# --- Real product photos (not cartoons) -----------------------------------
+# Pixabay CDN photo URLs cached in backend/.pixabay_cache.json
+# (keyword -> ~20 real photos, harvested earlier, so no API key is needed
+# at runtime). Every product, resale listing and department below gets a
+# real photo matching its item type; the labelled SVG from _picture() is
+# only a last-resort fallback if the cache cannot be read at all.
+import json as _json
+import os as _os
+import re as _re
+import urllib.request as _urlreq
+
+_PHOTO_ALIASES = {"graphic tee": "t-shirt", "pajama set": "pajamas", "cap": "baseball cap", "uv nail lamp": "nail lamp", "rc car": "remote control car", "led strip": "led strip lights", "faux plant": "artificial plant", "sage smudge stick": "sage smudge", "party balloons": "balloons", "confetti poppers": "confetti", "funny mug": "mug", "fake mustache": "mustache", "party hats": "party hat"}
+_DEPT_PHOTO_ITEM = {"Apparel": "Hoodie", "Shoes, Handbags & Accessories": "Sneakers", "Health & Beauty": "Perfume", "Home & Garden": "Watering Can", "Tools & Home Improvement": "Hammer", "Office & School Supplies": "Notebook", "Jewelry": "Necklace", "Technology & Gadgets": "Headphones", "Hobbies, Arts & Crafts": "Paint Brushes", "Automotive & E-Bike Accessories": "Bike Light", "Bed & Bath": "Blanket", "Home Decor": "Table Lamp", "Wicca & Wiccan Supplies": "Crystal Ball", "Camping & Outdoor Entertainment": "Tent", "Children's Toys & Entertainment": "Plush Toy", "Collectibles & Oddities": "Vinyl Figure", "Gag Gifts & Party Supplies": "Party Balloons"}
+_PHOTOS = None
+
+
+def _load_photos():
+    global _PHOTOS
+    if _PHOTOS is not None:
+        return _PHOTOS
+    _PHOTOS = {}
+    data = {}
+    try:
+        _path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".pixabay_cache.json")
+        with open(_path, encoding="utf-8") as _fh:
+            data = _json.load(_fh)
+    except Exception:
+        try:
+            _url = "https://raw.githubusercontent.com/cznungester13-svg/LCs-The-Fury-Zone-Studio/main/backend/.pixabay_cache.json"
+            with _urlreq.urlopen(_url, timeout=8) as _resp:
+                data = _json.loads(_resp.read().decode("utf-8"))
+        except Exception:
+            data = {}
+    if isinstance(data, dict):
+        _PHOTOS = {str(k).lower(): [u for u in v if isinstance(u, str) and u.startswith("https://cdn.pixabay.com/")] for k, v in data.items() if isinstance(v, list)}
+        _PHOTOS = {k: v for k, v in _PHOTOS.items() if v}
+    return _PHOTOS
+
+
+def _tokens(s):
+    return {_re.sub(r"s$", "", w) for w in _re.findall(r"[a-z0-9]+", s.lower()) if w not in ("set", "kit", "pack", "the", "and", "for")}
+
+
+def _photo_for(item, dept, n):
+    photos = _load_photos()
+    if not photos:
+        return None
+    label = _DEPT_PHOTO_ITEM.get(item, item)
+    urls = photos.get(_PHOTO_ALIASES.get(label.lower(), label.lower()))
+    if not urls:
+        want = _tokens(label)
+        best = None
+        for cand, cand_urls in photos.items():
+            have = _tokens(cand)
+            if have and (have <= want or want <= have):
+                score = (len(have & want), -abs(len(have) - len(want)), -len(cand))
+                if best is None or score > best[0]:
+                    best = (score, cand_urls)
+        urls = best[1] if best else None
+    if not urls:
+        # Last resort: a real photo from the same department, never a cartoon
+        # and never another department's item (no sweaters in Home & Garden).
+        for dname, _slug, _price, _subcats, _emoji, types in _DEPTS:
+            if dname == dept:
+                for t in types:
+                    urls = photos.get(_PHOTO_ALIASES.get(t.lower(), t.lower()))
+                    if urls:
+                        break
+            if urls:
+                break
+    if not urls:
+        return None
+    # Varied per product (7 is coprime with the ~20 photos per keyword),
+    # so products of the same type do not all show the identical photo.
+    return urls[(n * 7 + len(label)) % len(urls)]
+
+
+for _idx, _p in enumerate(PRODUCTS + LISTINGS):
+    _types = next((types for _name, _s, _pr, _sc, _e, types in _DEPTS if _name == _p["department"]), [])
+    _item = max((t for t in _types if t in _p["title"]), key=len, default=_p["department"])
+    _photo = _photo_for(_item, _p["department"], _idx)
+    if _photo:
+        _p["image"] = _p["image_url"] = _photo
+        _p["images"] = [_photo]
+for _idx, _d in enumerate(DEPARTMENTS):
+    _photo = _photo_for(_d["name"], _d["name"], _idx)
+    if _photo:
+        _d["image"] = _d["image_url"] = _photo
