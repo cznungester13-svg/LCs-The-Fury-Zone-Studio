@@ -73,7 +73,7 @@ export default function Home() {
           </div>
 
           <div className="mb-8 flex flex-wrap gap-2">
-            {departments.map((d) => (
+            {[...departments].sort((a, b) => { const o = ["mens-apparel", "womens-apparel", "childrens-apparel"]; const ai = o.indexOf(a.slug || a.id); const bi = o.indexOf(b.slug || b.id); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); }).map((d) => (
               <Link
                 key={d.id}
                 to={`/store?department=${d.slug}`}
@@ -85,7 +85,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
-            {departments.map((d) => (
+            {[...departments].sort((a, b) => { const o = ["mens-apparel", "womens-apparel", "childrens-apparel"]; const ai = o.indexOf(a.slug || a.id); const bi = o.indexOf(b.slug || b.id); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); }).map((d) => (
               <Link 
                 key={d.id} 
                 to={`/store?department=${d.slug}`}
