@@ -4,7 +4,7 @@ from backend/seed.py: 17 departments x 50 items = 850 products, plus
 unreachable/auth fails or a collection is empty; live Mongo data wins.
 Item types are the seed.py types for each department (e.g. sweaters only
 in Apparel, never Home & Garden). Names are unique. Each picture is a
-labelled illustration (icon + item name, unique colour per item) so the
+real Pixabay photo matching the item type (see bottom of file) so the
 picture always matches the description and never duplicates; replace
 with Pixabay photos by running seed.py once Mongo credentials work.
 """
@@ -115,7 +115,7 @@ import re as _re
 import urllib.request as _urlreq
 
 _PHOTO_ALIASES = {"graphic tee": "t-shirt", "pajama set": "pajamas", "cap": "baseball cap", "uv nail lamp": "nail lamp", "rc car": "remote control car", "led strip": "led strip lights", "faux plant": "artificial plant", "sage smudge stick": "sage smudge", "party balloons": "balloons", "confetti poppers": "confetti", "funny mug": "mug", "fake mustache": "mustache", "party hats": "party hat"}
-_DEPT_PHOTO_ITEM = {"Apparel": "Hoodie", "Shoes, Handbags & Accessories": "Sneakers", "Health & Beauty": "Perfume", "Home & Garden": "Watering Can", "Tools & Home Improvement": "Hammer", "Office & School Supplies": "Notebook", "Jewelry": "Necklace", "Technology & Gadgets": "Headphones", "Hobbies, Arts & Crafts": "Paint Brushes", "Automotive & E-Bike Accessories": "Bike Light", "Bed & Bath": "Blanket", "Home Decor": "Table Lamp", "Wicca & Wiccan Supplies": "Crystal Ball", "Camping & Outdoor Entertainment": "Tent", "Children's Toys & Entertainment": "Plush Toy", "Collectibles & Oddities": "Vinyl Figure", "Gag Gifts & Party Supplies": "Party Balloons"}
+_DEPT_PHOTO_ITEM = {"Apparel": "Hoodie", "Shoes, Handbags & Accessories": "Sneakers", "Health & Beauty": "Perfume", "Home & Garden": "Watering Can", "Tools & Home Improvement": "Hammer", "Office & School Supplies": "Calculator", "Jewelry": "Necklace", "Technology & Gadgets": "Headphones", "Hobbies, Arts & Crafts": "Paint Brushes", "Automotive & E-Bike Accessories": "Car Phone Mount", "Bed & Bath": "Pillow", "Home Decor": "Table Lamp", "Wicca & Wiccan Supplies": "Crystal Ball", "Camping & Outdoor Entertainment": "Tent", "Children's Toys & Entertainment": "Plush Toy", "Collectibles & Oddities": "Vinyl Figure", "Gag Gifts & Party Supplies": "Party Balloons"}
 _PHOTOS = None
 
 
