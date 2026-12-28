@@ -202,12 +202,16 @@ _COLORS = ["Black", "White", "Navy", "Gray", "Red"]
 _PERSON = {"man", "men", "male", "guy", "guys", "mens", "woman", "women", "female", "lady", "ladies", "girl", "girls", "boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "people", "person", "model", "family", "couple", "son", "daughter"}
 def _url_tokens(url):
     return set(_re.split("[^a-z0-9]+", url.lower()))
+_GARMENT = {"Hoodie": {"hoodie", "hooded", "sweatshirt"}, "Graphic Tee": {"shirt", "tee", "top", "tshirt"}, "Flannel Shirt": {"shirt", "flannel", "plaid"}, "Denim Jacket": {"jacket", "denim", "jean", "jeans"}, "Joggers": {"jogger", "joggers", "pants", "trousers"}, "Sweater": {"sweater", "jumper", "knit", "pullover"}, "Shorts": {"shorts", "short"}, "Tank Top": {"tank", "top", "sleeveless", "vest"}, "Beanie": {"beanie", "hat", "cap", "knit"}, "Pajama Set": {"pajama", "pajamas", "pyjama", "sleep"}, "Dress": {"dress", "gown"}, "Leggings": {"leggings", "legging", "yoga"}, "Cardigan": {"cardigan", "sweater", "knit"}, "Socks": {"socks", "sock", "feet", "foot"}}
 def _audience_ok(slug, item, url):
     t = _url_tokens(url)
     kid = bool(t & {"boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "son", "daughter"}) or ("girl" in t and item in {"Dress", "Pajama Set", "Socks", "Beanie"})
     man = bool(t & {"man", "men", "male", "guy", "guys", "mens"}) and not kid and not (t & {"woman", "women", "female", "lady", "girl", "girls"})
     woman = bool(t & {"woman", "women", "female", "lady", "ladies", "girl", "girls"}) and not kid and not (t & {"man", "men", "male"})
     neutral = not (t & _PERSON)
+    garment = bool(t & _GARMENT.get(item, set()))
+    if not garment and not (man or woman or kid):
+        return False
     return {"mens-apparel": man or neutral, "womens-apparel": woman or neutral, "childrens-apparel": kid or neutral}[slug]
 _photos = _load_photos()
 _pool = {}
