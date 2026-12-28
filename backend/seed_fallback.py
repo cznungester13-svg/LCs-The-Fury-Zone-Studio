@@ -232,6 +232,56 @@ for _slug, _extra in _EXTRA.items():
                 _pool[_slug].append((_item, _url))
 _PREFIX = {"mens-apparel": "Men's", "womens-apparel": "Women's", "childrens-apparel": "Kids'"}
 _used = set()
+_done = set()
+_jobs = []
+_pos = {}
+for _slug in ["childrens-apparel", "mens-apparel", "womens-apparel"]:
+    _list = [p for p in PRODUCTS if p.get("department_id") == _slug]
+    for _i, _p in enumerate(_list):
+        _pos[id(_p)] = _i
+        _jobs.append((_slug, _p))
+for _slug in ["childrens-apparel", "mens-apparel", "womens-apparel"]:
+    _list = [p for p in LISTINGS if p.get("department_id") == _slug]
+    for _i, _p in enumerate(_list):
+        _pos[id(_p)] = 50 + _i
+        _jobs.append((_slug, _p))
+_seen_by_slug = {s: set() for s in _APPAREL_ITEMS}
+for _pass in (0, 1):
+    for _slug, _p in _jobs:
+        if id(_p) in _done:
+            continue
+        _i = _pos[id(_p)]
+        _want = max((t for t in _APPAREL_ITEMS[_slug] if t in _p["title"]), key=len, default=_APPAREL_ITEMS[_slug][0])
+        _cands = [pair for pair in _pool[_slug] if pair[1] not in _used and (_pass == 1 or bool(_url_tokens(pair[1]) & _PERSON))]
+        _choice = next((pair for pair in _cands if pair[0] == _want), None) or next(iter(_cands), None)
+        if not _choice:
+            continue
+        _item, _url = _choice
+        _used.add(_url)
+        _done.add(id(_p))
+        _prefix = _PREFIX[_slug]
+        if _slug == "childrens-apparel":
+            _t = _url_tokens(_url)
+            _prefix = "Girls'" if (_item == "Dress" or _t & {"girl", "girls", "daughter"}) else "Boys'" if (_t & {"boy", "boys", "son"}) else ("Girls'" if _i % 2 else "Boys'")
+        _adj = _p["title"].split()[1] if len(_p["title"].split()) > 1 else "Classic"
+        _title = f"{_prefix} {_COLORS[(_i // 10) % len(_COLORS)]} {_adj} {_item}"
+        if _title in _seen_by_slug[_slug]:
+            _title = f"{_title} Style {_i + 1}"
+        _seen_by_slug[_slug].add(_title)
+        _p["title"] = _p["name"] = _title
+        _p["description"] = f"{_title} from LCs The Fury Zone {_p['department']} department. Comfortable everyday style, quality checked before shipping."
+        _p["subcategory"] = _CHIP[_item]
+        _p["image"] = _p["image_url"] = _url
+        _p["images"] = [_url]
+        _p["tags"] = [_slug, _item.lower(), _CHIP[_item].lower(), _prefix.lower()]
+for _slug in _APPAREL_ITEMS:
+    _first = [p for p in PRODUCTS if p.get("department_id") == _slug]
+    for _d in DEPARTMENTS:
+        if _d.get("slug") == _slug:
+            _d["subcategories"] = list(dict.fromkeys(_CHIP[t] for t in _APPAREL_ITEMS[_slug] + _EXTRA[_slug]))
+            if _first:
+                _d["image"] = _d["image_url"] = _first[0]["image_url"]
+
 for _slug in ["childrens-apparel", "mens-apparel", "womens-apparel"]:
     _dept_products = [p for p in PRODUCTS if p.get("department_id") == _slug] + [p for p in LISTINGS if p.get("department_id") == _slug]
     _seen = set()
