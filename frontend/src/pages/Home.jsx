@@ -105,7 +105,7 @@ export default function Home() {
                 <div className="p-3 border-t-2 border-black bg-white group-hover:bg-[#FF3B30] group-hover:text-white transition-colors">
                   <p className="font-black uppercase text-sm tracking-tight truncate flex items-center justify-between">
                     {d.name}
-                    <ArrowRight size={14} className="opacity-70" />
+                    <span className="shrink-0 text-xs font-bold">50 items</span><ArrowRight size={14} className="opacity-70" />
                   </p>
                 </div>
               </Link>
