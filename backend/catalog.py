@@ -113,7 +113,7 @@ async def list_products(
     max_price: Optional[float] = None,
     featured: Optional[bool] = None,
     sort: str = "newest",
-    limit: int = 60,
+    limit: int = 200,
 ):
     q = {"is_active": {"$ne": False}}
     if search:
