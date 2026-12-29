@@ -66,7 +66,8 @@ export default function Store() {
     if (search) params.set("search", search);
     if (departmentId) params.set("department_id", departmentId);
     if (maxPrice) params.set("max_price", maxPrice);
-    params.set("sort", sort);
+    params.set("limit", "200");
+      params.set("sort", sort);
     try {
       const { data } = await api.get(`/products?${params.toString()}`);
       if (myReq === reqRef.current) setProducts(Array.isArray(data) ? data : []);
