@@ -9,16 +9,22 @@ from auth import get_current_user, require_roles
 
 router = APIRouter(prefix="", tags=["catalog"])
 
+# Departments Candy removed (preview): Collectibles & Oddities, Camping & Outdoor
+# Entertainment, Children's Toys & Entertainment, Hobbies Arts & Crafts,
+# Wicca & Wiccan Supplies. Filtered at the API so menu/tiles/listings omit them
+# even if old rows remain in the database.
+REMOVED_DEPARTMENTS = {"collectibles", "camping-outdoor", "kids-toys", "hobbies-crafts", "wicca"}
+
 
 # ---------- Taxonomy ----------
 @router.get("/departments")
 async def list_departments():
-    return await db.departments.find({}, NO_ID).sort("name", 1).to_list(200)
+    return await db.departments.find({"slug": {"$nin": list(REMOVED_DEPARTMENTS)}}, NO_ID).sort("name", 1).to_list(200)
 
 
 @router.get("/categories")
 async def list_categories(department_id: Optional[str] = None):
-    q = {"department_id": department_id} if department_id else {}
+    q = {"department_id": department_id} if department_id and department_id not in REMOVED_DEPARTMENTS else {"department_id": {"$nin": list(REMOVED_DEPARTMENTS)}}
     return await db.categories.find(q, NO_ID).sort("name", 1).to_list(500)
 
 
@@ -115,11 +121,13 @@ async def list_products(
     sort: str = "newest",
     limit: int = 200,
 ):
-    q = {"is_active": {"$ne": False}}
+    q = {"is_active": {"$ne": False}, "department_id": {"$nin": list(REMOVED_DEPARTMENTS)}}
     if search:
         q["$or"] = [{"title": {"$regex": search, "$options": "i"}},
                     {"description": {"$regex": search, "$options": "i"}},
                     {"tags": {"$regex": search, "$options": "i"}}]
+    if department_id in REMOVED_DEPARTMENTS:
+        return []
     if department_id:
         q["department_id"] = department_id
     if category_id:
