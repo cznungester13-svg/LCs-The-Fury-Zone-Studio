@@ -314,3 +314,4 @@ for _slug in ["childrens-apparel", "mens-apparel", "womens-apparel"]:
             if _dept_products:
                 _d["image"] = _d["image_url"] = _dept_products[0]["image_url"]
 
+exec("try:\n from candy_rebuild import rebuild as _candy_rebuild\nexcept ImportError:\n from backend.candy_rebuild import rebuild as _candy_rebuild\n_candy_rebuild(globals())")
