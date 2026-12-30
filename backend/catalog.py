@@ -249,3 +249,40 @@ def _apparel_filter(items, department_id, limit):
     if department_id in ("apparel", "boys-apparel", "girls-apparel"):
         items = items[:limit]
     return items
+
+
+HOME_SUB_SLUGS = ["kitchen", "bedroom", "bathroom", "living-room", "dining-room"]
+_HOME_NAMES = {"kitchen": "Kitchen", "bedroom": "Bedroom", "bathroom": "Bathroom", "living-room": "Living Room", "dining-room": "Dining Room"}
+_apparel_query_base = _apparel_query
+_apparel_filter_base = _apparel_filter
+_apparel_departments_base = _apparel_departments
+
+
+def _apparel_departments(rows):
+    collapsed = _apparel_departments_base(rows)
+    out = []
+    for d in collapsed:
+        slug = d.get("slug") or d.get("id")
+        if slug == "home-garden":
+            d = dict(d)
+            d.update({"id": "home", "slug": "home", "name": "Home", "item_count": d.get("item_count") or 300,
+                      "subdepartments": d.get("subdepartments") or [{"id": s, "slug": s, "name": _HOME_NAMES[s], "parent_department_id": "home", "item_count": 60} for s in HOME_SUB_SLUGS]})
+        out.append(d)
+    return sorted(out, key=lambda d: (0 if (d.get("slug") or d.get("id")) == "apparel" else 1 if (d.get("slug") or d.get("id")) == "home" else 2, str(d.get("name") or "")))
+
+
+def _apparel_query(q, department_id):
+    if department_id == "home":
+        q["department_id"] = {"$in": HOME_SUB_SLUGS + ["home", "home-garden"]}
+        return q
+    if department_id in HOME_SUB_SLUGS:
+        q["department_id"] = {"$in": [department_id]}
+        return q
+    return _apparel_query_base(q, department_id)
+
+
+def _apparel_filter(items, department_id, limit):
+    items = _apparel_filter_base(items, department_id, limit)
+    if department_id == "home":
+        items = items[:limit]
+    return items
