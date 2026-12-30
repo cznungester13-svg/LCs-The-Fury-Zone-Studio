@@ -31,10 +31,10 @@ export const Footer = () => {
             <div className="flex items-center gap-3">
               <img
                 src="/fury-zone-logo.jpeg"
-                alt="LCs The Fury Zone Studio"
+                alt="The Fury Zone"
                 className="h-12 w-12 rounded-lg object-cover border border-white/20"
               />
-              <span className="font-display text-lg font-extrabold">LC's Fury Zone</span>
+              <span className="font-display text-lg font-extrabold">The Fury Zone</span>
             </div>
             <p className="mt-4 text-sm text-white/60">
               The marketplace for everything you love — from top brands to independent makers.
