@@ -111,11 +111,11 @@ def restructure_seed(g):
     for field in ("image_url", "image", "emoji", "description"):
         if first_old.get(field):
             apparel[field] = first_old[field]
-    g["DEPARTMENTS"] = [apparel] + [
+    g["DEPARTMENTS"][:] = [apparel] + [
         d for d in departments if (d.get("slug") or d.get("id")) not in LEGACY_SLUGS | {"apparel"}
     ]
     categories = g.get("CATEGORIES")
     if categories is not None:
         others = [c for c in categories if (c.get("slug") or c.get("id")) not in LEGACY_SLUGS | set(SUB_SLUGS) | {"apparel"}]
-        g["CATEGORIES"] = [dict(apparel)] + [dict(s) for s in subs] + others
+        g["CATEGORIES"][:] = [dict(apparel)] + [dict(s) for s in subs] + others
     return g
