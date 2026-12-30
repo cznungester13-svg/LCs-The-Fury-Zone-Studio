@@ -73,7 +73,7 @@ export default function Home() {
           </div>
 
           <div className="mb-8 flex flex-wrap gap-2">
-            {[...departments].sort((a, b) => { const o = ["mens-apparel", "womens-apparel", "childrens-apparel"]; const ai = o.indexOf(a.slug || a.id); const bi = o.indexOf(b.slug || b.id); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); }).map((d) => (
+            {[...departments].sort((a, b) => { const o = ["apparel", "home"]; const ai = o.indexOf(a.slug || a.id); const bi = o.indexOf(b.slug || b.id); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); }).map((d) => (
               <Link
                 key={d.id}
                 to={`/store?department=${d.slug}`}
@@ -85,7 +85,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
-            {[...departments].sort((a, b) => { const o = ["mens-apparel", "womens-apparel", "childrens-apparel"]; const ai = o.indexOf(a.slug || a.id); const bi = o.indexOf(b.slug || b.id); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); }).map((d) => (
+            {[...departments].sort((a, b) => { const o = ["apparel", "home"]; const ai = o.indexOf(a.slug || a.id); const bi = o.indexOf(b.slug || b.id); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); }).map((d) => (
               <Link 
                 key={d.id} 
                 to={`/store?department=${d.slug}`}
@@ -105,7 +105,7 @@ export default function Home() {
                 <div className="p-3 border-t-2 border-black bg-white group-hover:bg-[#FF3B30] group-hover:text-white transition-colors">
                   <p className="font-black uppercase text-sm tracking-tight truncate flex items-center justify-between">
                     {d.name}
-                    <span className="shrink-0 text-xs font-bold">50 items</span><ArrowRight size={14} className="opacity-70" />
+                    <span className="shrink-0 text-xs font-bold">{d.subdepartments?.length ? d.subdepartments.map((s) => s.name).join(" · ") + " · " : ""}{d.item_count ?? 50} items</span><ArrowRight size={14} className="opacity-70" />
                   </p>
                 </div>
               </Link>
