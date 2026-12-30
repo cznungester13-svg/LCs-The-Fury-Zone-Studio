@@ -7,6 +7,7 @@ from typing import List, Optional
 from database import db, now_iso, NO_ID
 from auth import get_current_user, require_roles
 
+
 router = APIRouter(prefix="", tags=["catalog"])
 
 # Departments Candy removed (preview): Collectibles & Oddities, Camping & Outdoor
@@ -19,7 +20,7 @@ REMOVED_DEPARTMENTS = {"collectibles", "camping-outdoor", "kids-toys", "hobbies-
 # ---------- Taxonomy ----------
 @router.get("/departments")
 async def list_departments():
-    return await db.departments.find({"slug": {"$nin": list(REMOVED_DEPARTMENTS)}}, NO_ID).sort("name", 1).to_list(200)
+    return _apparel_departments(await db.departments.find({"slug": {"$nin": list(REMOVED_DEPARTMENTS)}}, NO_ID).sort("name", 1).to_list(200))
 
 
 @router.get("/categories")
@@ -151,7 +152,7 @@ async def list_products(
     items = await db.products.find(q, NO_ID).sort(field, direction).to_list(limit)
     
     # Fire all product decoration database calls at the exact same time
-    await asyncio.gather(*[_decorate_product(p) for p in items])
+    items = _apparel_filter(items, department_id, limit); await asyncio.gather(*[_decorate_product(p) for p in items])
     
     return items
 
@@ -219,3 +220,32 @@ async def create_review(body: ReviewIn, user: dict = Depends(get_current_user)):
     }
     await db.reviews.insert_one(doc)
     return {k: v for k, v in doc.items() if k != "_id"}
+try:
+    from apparel_structure import APPAREL_SUBDEPARTMENTS, SUB_SLUGS, apply_to_item, collapse_departments, sub_slug_for
+except ImportError:
+    from backend.apparel_structure import APPAREL_SUBDEPARTMENTS, SUB_SLUGS, apply_to_item, collapse_departments, sub_slug_for
+
+
+def _apparel_departments(rows):
+    collapsed = collapse_departments(rows)
+    return sorted(collapsed, key=lambda d: (0 if (d.get("slug") or d.get("id")) == "apparel" else 1, str(d.get("name") or "")))
+
+
+def _apparel_query(q, department_id):
+    if department_id == "apparel":
+        q["department_id"] = {"$in": SUB_SLUGS + ["childrens-apparel"]}
+    elif department_id in ("boys-apparel", "girls-apparel"):
+        q["department_id"] = {"$in": [department_id, "childrens-apparel"]}
+    elif department_id:
+        q["department_id"] = department_id
+    return q
+
+
+def _apparel_filter(items, department_id, limit):
+    for item in items:
+        apply_to_item(item)
+    if department_id in ("boys-apparel", "girls-apparel"):
+        items = [i for i in items if sub_slug_for(i) == department_id]
+    if department_id in ("apparel", "boys-apparel", "girls-apparel"):
+        items = items[:limit]
+    return items
