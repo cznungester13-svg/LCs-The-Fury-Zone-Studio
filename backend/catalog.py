@@ -130,7 +130,7 @@ async def list_products(
     if department_id in REMOVED_DEPARTMENTS:
         return []
     if department_id:
-        q["department_id"] = department_id
+        q = _apparel_query(q, department_id)
     if category_id:
         q["category_id"] = category_id
     if brand_id:
@@ -149,7 +149,7 @@ async def list_products(
     field, direction = sort_map.get(sort, ("created_at", -1))
     
     # --- Performance Fix Applied Here ---
-    items = await db.products.find(q, NO_ID).sort(field, direction).to_list(limit)
+    items = await db.products.find(q, NO_ID).sort(field, direction).to_list(max(limit, 500) if department_id in ("apparel", "boys-apparel", "girls-apparel", "home") else limit)
     
     # Fire all product decoration database calls at the exact same time
     items = _apparel_filter(items, department_id, limit); await asyncio.gather(*[_decorate_product(p) for p in items])
@@ -237,7 +237,7 @@ def _apparel_query(q, department_id):
     elif department_id in ("boys-apparel", "girls-apparel"):
         q["department_id"] = {"$in": [department_id, "childrens-apparel"]}
     elif department_id:
-        q["department_id"] = department_id
+        q = _apparel_query(q, department_id)
     return q
 
 
