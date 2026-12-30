@@ -14,7 +14,7 @@ def now_iso() -> str:
 try:
     from seed_fallback import SEED_COLLECTIONS
 except Exception:
-    SEED_COLLECTIONS = {}
+    log.exception("Seed fallback import failed"); SEED_COLLECTIONS = {}
 # Dedupe seed brands by id
 if "brands" in SEED_COLLECTIONS:
     SEED_COLLECTIONS["brands"] = list({b["id"]: b for b in SEED_COLLECTIONS["brands"]}.values())
