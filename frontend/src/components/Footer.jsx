@@ -93,7 +93,7 @@ export const Footer = () => {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 md:flex-row">
-          <p>© {new Date().getFullYear()} LC's The Fury Zone. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} The Fury Zone. All rights reserved.</p>
           <div className="flex gap-5">
             <a href="#" className="hover:text-white">Privacy</a>
             <a href="#" className="hover:text-white">Terms</a>
