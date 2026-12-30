@@ -26,7 +26,7 @@ ROOM_ITEMS = {
 # Fallback types (existing Bed & Bath / Home Decor cache types) used only if a
 # room's own photo pool has fewer than 60 unique photos; the item name then
 # follows the photo keyword so picture and title still match.
-FALLBACK_ITEMS = ["Bed Sheets", "Bath Towel", "Pillow", "Shower Curtain", "Bath Mat", "Blanket", "Bathrobe", "Duvet", "Washcloth", "Soap Dispenser", "Faux Plant", "Wall Art", "Throw Pillow", "Diffuser", "Vase", "Candle", "String Lights", "Picture Frame", "Wall Clock", "Mirror", "Area Rug", "Coffee Mug"]
+FALLBACK_ITEMS = ["Coffee Mug", "Candle", "Vase", "Soap Dispenser", "Faux Plant", "Wall Clock", "Picture Frame", "String Lights", "Diffuser", "Mirror"]
 ADJECTIVES = ["Cozy", "Vintage", "Premium", "Deluxe", "Classic", "Retro", "Mini", "Portable", "Handmade", "Eco", "Soft", "Modern", "Rustic", "Elegant", "Compact", "Durable"]
 COLORS = ["Black", "White", "Navy", "Gray", "Red", "Cream", "Sage", "Blush"]
 
@@ -85,7 +85,7 @@ def restructure_home(g):
         picture = g.get("_picture")
         while len(pairs) < 60:
             item = ROOM_ITEMS[slug][len(pairs) % len(ROOM_ITEMS[slug])]
-            url = "data:image/svg+xml;charset=utf-8," + item.replace(" ", "%20")
+            url = f"https://loremflickr.com/640/640/{slug},{item.lower().replace(' ', '-')}?lock={2000 + len(home_products) + len(pairs)}"
             pairs.append((item, url + f"#{slug}-{len(pairs)}" if url else url))
         for i, (item, url) in enumerate(pairs):
             used.add(url)
