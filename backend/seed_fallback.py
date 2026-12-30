@@ -327,3 +327,7 @@ exec("try:\n from candy_rebuild import rebuild as _candy_rebuild\nexcept ImportE
 
 # Preview only: one top-level Apparel department with Men's/Women's/Boys/Girls inside.
 exec("try:\n from apparel_structure import restructure_seed as _restructure_seed\nexcept ImportError:\n from backend.apparel_structure import restructure_seed as _restructure_seed\n_restructure_seed(globals())")
+
+
+# Preview only: Home with Kitchen/Bedroom/Bathroom/Living Room/Dining Room inside (60 each).
+exec("try:\n from home_structure import restructure_home as _restructure_home\nexcept ImportError:\n from backend.home_structure import restructure_home as _restructure_home\n_restructure_home(globals())")
