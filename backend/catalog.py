@@ -237,7 +237,7 @@ def _apparel_query(q, department_id):
     elif department_id in ("boys-apparel", "girls-apparel"):
         q["department_id"] = {"$in": [department_id, "childrens-apparel"]}
     elif department_id:
-        q = _apparel_query(q, department_id)
+        q["department_id"] = department_id
     return q
 
 
