@@ -331,3 +331,7 @@ exec("try:\n from apparel_structure import restructure_seed as _restructure_seed
 
 # Preview only: Home with Kitchen/Bedroom/Bathroom/Living Room/Dining Room inside (60 each).
 exec("try:\n from home_structure import restructure_home as _restructure_home\nexcept ImportError:\n from backend.home_structure import restructure_home as _restructure_home\n_restructure_home(globals())")
+
+
+# Preview only: Health & Beauty 100 items across 18 subcategories.
+exec("try:\n from beauty_structure import restructure_beauty as _restructure_beauty\nexcept ImportError:\n from backend.beauty_structure import restructure_beauty as _restructure_beauty\n_restructure_beauty(globals())")
