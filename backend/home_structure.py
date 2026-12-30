@@ -85,7 +85,7 @@ def restructure_home(g):
         picture = g.get("_picture")
         while len(pairs) < 60:
             item = ROOM_ITEMS[slug][len(pairs) % len(ROOM_ITEMS[slug])]
-            url = picture("🏠", item, "Home", len(pairs)) if callable(picture) else ""
+            url = "data:image/svg+xml;charset=utf-8," + item.replace(" ", "%20")
             pairs.append((item, url + f"#{slug}-{len(pairs)}" if url else url))
         for i, (item, url) in enumerate(pairs):
             used.add(url)
