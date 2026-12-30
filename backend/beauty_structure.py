@@ -66,7 +66,7 @@ def restructure_beauty(g):
         picture = g.get("_picture")
         while len(pairs) < target:
             item = items[len(pairs) % len(items)]
-            url = "data:image/svg+xml;charset=utf-8," + item.replace(" ", "%20")
+            url = f"https://loremflickr.com/640/640/beauty,{item.lower().replace(' ', '-')}?lock={3000 + len(beauty) + len(pairs)}"
             pairs.append((item, url + f"#{idx}-{len(pairs)}" if url else url))
         counts[subcat] = len(pairs)
         for i, (item, url) in enumerate(pairs):
