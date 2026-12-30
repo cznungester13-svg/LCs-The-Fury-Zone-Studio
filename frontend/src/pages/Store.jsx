@@ -52,7 +52,7 @@ export default function Store() {
 
   // Resolve ?department=<slug> to an id when departments arrive
   useEffect(() => {
-    if (deptSlug && departments.length) {
+    if (deptSlug) { setDepartmentId(deptSlug); } if (false) {
       const match = departments.find((d) => d.slug === deptSlug || d.id === deptSlug);
       if (match) setDepartmentId(match.id);
     }
@@ -66,7 +66,7 @@ export default function Store() {
     if (search) params.set("search", search);
     if (departmentId) params.set("department_id", departmentId);
     if (maxPrice) params.set("max_price", maxPrice);
-    params.set("limit", "200");
+    params.set("limit", "500");
       params.set("sort", sort);
     try {
       const { data } = await api.get(`/products?${params.toString()}`);
@@ -79,9 +79,9 @@ export default function Store() {
   useEffect(() => { load(); }, [load]);
 
   const deptOptions = [["", "All departments"], ...departments.map((d) => [d.id, d.name])];
-  const apparelSlugs = ["mens-apparel", "womens-apparel", "childrens-apparel"];
-  const isApparel = apparelSlugs.includes(deptSlug) || apparelSlugs.includes(departmentId);
-  const deptName = departments.find((d) => d.id === departmentId)?.name || "Apparel";
+  const apparelSlugs = ["apparel", "mens-apparel", "womens-apparel", "boys-apparel", "girls-apparel", "childrens-apparel"]; const homeSlugs = ["home", "kitchen", "bedroom", "bathroom", "living-room", "dining-room", "home-garden"];
+  const isApparel = apparelSlugs.includes(deptSlug) || apparelSlugs.includes(departmentId); const isHome = homeSlugs.includes(deptSlug) || homeSlugs.includes(departmentId);
+  const deptNames = { apparel: "Apparel", "mens-apparel": "Men's", "womens-apparel": "Women's", "boys-apparel": "Boys", "girls-apparel": "Girls", home: "Home", kitchen: "Kitchen", bedroom: "Bedroom", bathroom: "Bathroom", "living-room": "Living Room", "dining-room": "Dining Room" }; const deptName = deptNames[departmentId] || departments.find((d) => d.id === departmentId)?.name || "Apparel";
   const subcats = [...new Set((products || []).map((p) => p.subcategory).filter(Boolean))];
   const shown = (products || []).filter((p) => sub === "All" || p.subcategory === sub);
 
@@ -98,7 +98,7 @@ export default function Store() {
       {departments.length > 0 && (
         <div className="mb-8">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-500">Browse departments</h2> <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold"><Link to="/" className="underline">Home</Link><span>›</span><Link to="/store" className="underline">All Departments</Link>{departmentId && (<><span>›</span><span>{departments.find((d) => d.id === departmentId)?.name}</span></>)}</nav>
+            <h2 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-500">Browse departments</h2> <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold"><Link to="/" className="underline">Home</Link><span>›</span><Link to="/store" className="underline">All Departments</Link>{departmentId && (<><span>›</span><span>{isApparel && departmentId !== "apparel" ? "Apparel / " + deptName : isHome && departmentId !== "home" ? "Home / " + deptName : deptName}</span></>)}</nav>
           </div>
           <div className="flex flex-wrap gap-2">
             {[['', 'All'], ...departments.map((d) => [d.id, d.name])].map(([id, label]) => (
@@ -117,10 +117,10 @@ export default function Store() {
         </div>
       )}
 
-      {isApparel && (<section data-testid="apparel-category-header" className="mb-8 border-2 border-black bg-gradient-to-r from-orange-50 via-white to-rose-50 p-4 sm:p-6 brutal-shadow">
+      {(isApparel || isHome) && (<section data-testid="apparel-category-header" className="mb-8 border-2 border-black bg-gradient-to-r from-orange-50 via-white to-rose-50 p-4 sm:p-6 brutal-shadow">
 <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight">{deptName}</h2>
 <p className="mt-1 text-sm text-zinc-600">{deptName === "Children's Apparel" ? "Boys & girls styles — hoodies, tees, dresses, pajamas and more." : deptName === "Women's Apparel" ? "Dresses, tops, leggings, sweaters and everyday favorites." : "Hoodies, tees, shirts, jackets and everyday favorites."} {(products || []).length} styles to browse.</p>
-<div className="mt-4 flex flex-wrap gap-2">{[["mens-apparel", "Men's"], ["womens-apparel", "Women's"], ["childrens-apparel", "Children's (Boys & Girls)"]].map(([slug, label]) => (<Link key={slug} to={"/store?department=" + slug} className={"border-2 border-black px-3 py-1.5 text-xs font-black uppercase " + ((deptSlug === slug || departmentId === slug) ? "bg-black text-white" : "bg-white")}>{label}</Link>))}</div>
+<div className="mt-4 flex flex-wrap gap-2">{(isApparel ? [["apparel", "All Apparel"], ["mens-apparel", "Men's"], ["womens-apparel", "Women's"], ["boys-apparel", "Boys"], ["girls-apparel", "Girls"]] : [["home", "All Home"], ["kitchen", "Kitchen"], ["bedroom", "Bedroom"], ["bathroom", "Bathroom"], ["living-room", "Living Room"], ["dining-room", "Dining Room"]]).map(([slug, label]) => (<Link key={slug} to={"/store?department=" + slug} className={"border-2 border-black px-3 py-1.5 text-xs font-black uppercase " + ((deptSlug === slug || departmentId === slug) ? "bg-black text-white" : "bg-white")}>{label}</Link>))}</div>
 <div className="mt-3 flex gap-2 overflow-x-auto pb-1" data-testid="apparel-subcategory-chips">{["All", ...subcats].map((c) => (<button key={c} type="button" onClick={() => setSub(c)} className={"shrink-0 rounded-full border-2 border-black px-3 py-1.5 text-xs font-black uppercase " + (sub === c ? "bg-[#FF3B30] text-white" : "bg-white hover:bg-zinc-100")}>{c}</button>))}</div>
 <p className="mt-2 text-xs font-bold text-zinc-500">Showing {shown.length} of {(products || []).length} styles</p>
 </section>)}
