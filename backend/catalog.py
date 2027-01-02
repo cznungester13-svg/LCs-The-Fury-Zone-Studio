@@ -7,18 +7,25 @@ from typing import List, Optional
 from database import db, now_iso, NO_ID
 from auth import get_current_user, require_roles
 
+
 router = APIRouter(prefix="", tags=["catalog"])
+
+# Departments Candy removed (preview): Collectibles & Oddities, Camping & Outdoor
+# Entertainment, Children's Toys & Entertainment, Hobbies Arts & Crafts,
+# Wicca & Wiccan Supplies. Filtered at the API so menu/tiles/listings omit them
+# even if old rows remain in the database.
+REMOVED_DEPARTMENTS = {"collectibles", "camping-outdoor", "kids-toys", "hobbies-crafts", "wicca"}
 
 
 # ---------- Taxonomy ----------
 @router.get("/departments")
 async def list_departments():
-    return await db.departments.find({}, NO_ID).sort("name", 1).to_list(200)
+    return _apparel_departments(await db.departments.find({"slug": {"$nin": list(REMOVED_DEPARTMENTS)}}, NO_ID).sort("name", 1).to_list(200))
 
 
 @router.get("/categories")
 async def list_categories(department_id: Optional[str] = None):
-    q = {"department_id": department_id} if department_id else {}
+    q = {"department_id": department_id} if department_id and department_id not in REMOVED_DEPARTMENTS else {"department_id": {"$nin": list(REMOVED_DEPARTMENTS)}}
     return await db.categories.find(q, NO_ID).sort("name", 1).to_list(500)
 
 
@@ -113,15 +120,17 @@ async def list_products(
     max_price: Optional[float] = None,
     featured: Optional[bool] = None,
     sort: str = "newest",
-    limit: int = 60,
+    limit: int = 200,
 ):
-    q = {"is_active": {"$ne": False}}
+    q = {"is_active": {"$ne": False}, "department_id": {"$nin": list(REMOVED_DEPARTMENTS)}}
     if search:
         q["$or"] = [{"title": {"$regex": search, "$options": "i"}},
                     {"description": {"$regex": search, "$options": "i"}},
                     {"tags": {"$regex": search, "$options": "i"}}]
+    if department_id in REMOVED_DEPARTMENTS:
+        return []
     if department_id:
-        q["department_id"] = department_id
+        q = _apparel_query(q, department_id)
     if category_id:
         q["category_id"] = category_id
     if brand_id:
@@ -140,10 +149,10 @@ async def list_products(
     field, direction = sort_map.get(sort, ("created_at", -1))
     
     # --- Performance Fix Applied Here ---
-    items = await db.products.find(q, NO_ID).sort(field, direction).to_list(limit)
+    items = await db.products.find(q, NO_ID).sort(field, direction).to_list(max(limit, 500) if department_id in ("apparel", "boys-apparel", "girls-apparel", "home") else limit)
     
     # Fire all product decoration database calls at the exact same time
-    await asyncio.gather(*[_decorate_product(p) for p in items])
+    items = _apparel_filter(items, department_id, limit); await asyncio.gather(*[_decorate_product(p) for p in items])
     
     return items
 
@@ -211,3 +220,69 @@ async def create_review(body: ReviewIn, user: dict = Depends(get_current_user)):
     }
     await db.reviews.insert_one(doc)
     return {k: v for k, v in doc.items() if k != "_id"}
+try:
+    from apparel_structure import APPAREL_SUBDEPARTMENTS, SUB_SLUGS, apply_to_item, collapse_departments, sub_slug_for
+except ImportError:
+    from backend.apparel_structure import APPAREL_SUBDEPARTMENTS, SUB_SLUGS, apply_to_item, collapse_departments, sub_slug_for
+
+
+def _apparel_departments(rows):
+    collapsed = collapse_departments(rows)
+    return sorted(collapsed, key=lambda d: (0 if (d.get("slug") or d.get("id")) == "apparel" else 1, str(d.get("name") or "")))
+
+
+def _apparel_query(q, department_id):
+    if department_id == "apparel":
+        q["department_id"] = {"$in": SUB_SLUGS + ["childrens-apparel"]}
+    elif department_id in ("boys-apparel", "girls-apparel"):
+        q["department_id"] = {"$in": [department_id, "childrens-apparel"]}
+    elif department_id:
+        q["department_id"] = department_id
+    return q
+
+
+def _apparel_filter(items, department_id, limit):
+    for item in items:
+        apply_to_item(item)
+    if department_id in ("boys-apparel", "girls-apparel"):
+        items = [i for i in items if sub_slug_for(i) == department_id]
+    if department_id in ("apparel", "boys-apparel", "girls-apparel"):
+        items = items[:limit]
+    return items
+
+
+HOME_SUB_SLUGS = ["kitchen", "bedroom", "bathroom", "living-room", "dining-room"]
+_HOME_NAMES = {"kitchen": "Kitchen", "bedroom": "Bedroom", "bathroom": "Bathroom", "living-room": "Living Room", "dining-room": "Dining Room"}
+_apparel_query_base = _apparel_query
+_apparel_filter_base = _apparel_filter
+_apparel_departments_base = _apparel_departments
+
+
+def _apparel_departments(rows):
+    collapsed = _apparel_departments_base(rows)
+    out = []
+    for d in collapsed:
+        slug = d.get("slug") or d.get("id")
+        if slug == "home-garden":
+            d = dict(d)
+            d.update({"id": "home", "slug": "home", "name": "Home", "item_count": d.get("item_count") or 300,
+                      "subdepartments": d.get("subdepartments") or [{"id": s, "slug": s, "name": _HOME_NAMES[s], "parent_department_id": "home", "item_count": 60} for s in HOME_SUB_SLUGS]})
+        out.append(d)
+    return sorted(out, key=lambda d: (0 if (d.get("slug") or d.get("id")) == "apparel" else 1 if (d.get("slug") or d.get("id")) == "home" else 2, str(d.get("name") or "")))
+
+
+def _apparel_query(q, department_id):
+    if department_id == "home":
+        q["department_id"] = {"$in": HOME_SUB_SLUGS + ["home", "home-garden"]}
+        return q
+    if department_id in HOME_SUB_SLUGS:
+        q["department_id"] = {"$in": [department_id]}
+        return q
+    return _apparel_query_base(q, department_id)
+
+
+def _apparel_filter(items, department_id, limit):
+    items = _apparel_filter_base(items, department_id, limit)
+    if department_id == "home":
+        items = items[:limit]
+    return items

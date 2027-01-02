@@ -14,6 +14,9 @@ def rebuild(g):
     for kind, ws in WORDS.items():
       if kt & ws:
         pools[kind].extend(u for u in (urls or []) if u not in pools[kind])
+
+  # Extra children's shoe photos (Pexels): seed pool ran out after Men's 25 + Women's 25 + Boys' 10, leaving Girls' 0. Appended last so Men's/Women's picks unchanged; next picks are Boys' remaining 3, then Girls' 12 (1 spare).
+  pools["Shoes"].extend(f"https://images.pexels.com/photos/{i}/pexels-photo-{i}.jpeg?auto=compress&cs=tinysrgb&w=940" for i in (13822967, 30395128, 4987534, 39256094, 8654776, 31241090, 29737094, 41085182, 15668369, 35753260, 4987523, 12955703, 17895637, 4987522, 9537104, 28278369))
   dept_name = {d.get("slug"): d.get("name", "") for d in DEPARTMENTS}
   core = {"mens-apparel": 25, "womens-apparel": 15, "childrens-apparel": 25}
   kept, counts, templates = [], {}, {}

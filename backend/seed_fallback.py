@@ -32,6 +32,10 @@ _DEPTS = [
  ("Collectibles & Oddities","collectibles",(0.99,17.99),None,"🪙",["Enamel Pin","Vinyl Figure","Trading Cards","Figurine","Keychain","Sticker Pack","Bobblehead","Fridge Magnet","Collector Coin","Postage Stamp","Comic Book","Model Kit","Snow Globe","Postcard"]),
  ("Gag Gifts & Party Supplies","gag-gifts-party",(0.99,16.99),None,"🎉",["Party Balloons","Confetti Poppers","Funny Mug","Fake Mustache","Party Hats","Party Streamers","Novelty Glasses","Birthday Candles","Party Poppers","Noise Maker","Rubber Duck","Whoopee Cushion","Gift Box","Pinata"]),
 ]
+# Departments Candy removed (preview): Collectibles & Oddities, Camping &
+# Outdoor Entertainment, Children's Toys & Entertainment, Hobbies Arts &
+# Crafts, Wicca & Wiccan Supplies.
+_DEPTS = [d for d in _DEPTS if d[1] not in {"collectibles", "camping-outdoor", "kids-toys", "hobbies-crafts", "wicca"}]
 _COLORS = [("#7c3aed","#db2777"),("#2563eb","#06b6d4"),("#059669","#84cc16"),("#d97706","#ef4444"),("#db2777","#f59e0b"),("#0891b2","#6366f1"),("#65a30d","#059669"),("#9333ea","#2563eb")]
 _CONDITIONS = ["like_new","good","like_new","fair","good"]
 
@@ -198,6 +202,10 @@ for _idx, _d in enumerate(DEPARTMENTS):
 # and the item name follows the photo so picture and description match.
 _APPAREL_ITEMS = {"mens-apparel": ["Hoodie", "Graphic Tee", "Flannel Shirt", "Denim Jacket", "Joggers", "Sweater", "Shorts", "Tank Top", "Beanie", "Pajama Set"], "womens-apparel": ["Dress", "Leggings", "Cardigan", "Sweater", "Hoodie", "Graphic Tee", "Tank Top", "Shorts", "Pajama Set", "Denim Jacket"], "childrens-apparel": ["Hoodie", "Graphic Tee", "Pajama Set", "Dress", "Sweater", "Shorts", "Tank Top", "Beanie", "Joggers", "Socks"]}
 _CHIP = {"Hoodie": "Hoodies", "Graphic Tee": "T-Shirts", "Flannel Shirt": "Shirts", "Denim Jacket": "Jackets", "Joggers": "Pants", "Sweater": "Sweaters", "Shorts": "Shorts", "Tank Top": "Tank Tops", "Beanie": "Hats", "Pajama Set": "Pajamas", "Dress": "Dresses", "Leggings": "Leggings", "Cardigan": "Cardigans", "Socks": "Socks", "Sneakers": "Shoes", "Slippers": "Shoes", "Boots": "Shoes", "Bucket Hat": "Hats", "Baseball Cap": "Hats", "Sunglasses": "Accessories", "Scarf": "Accessories", "Bathrobe": "Robes"}
+# Departments Candy removed (preview): Collectibles & Oddities, Camping &
+# Outdoor Entertainment, Children's Toys & Entertainment, Hobbies Arts &
+# Crafts, Wicca & Wiccan Supplies.
+_DEPTS = [d for d in _DEPTS if d[1] not in {"collectibles", "camping-outdoor", "kids-toys", "hobbies-crafts", "wicca"}]
 _COLORS = ["Black", "White", "Navy", "Gray", "Red"]
 _PERSON = {"man", "men", "male", "guy", "guys", "mens", "woman", "women", "female", "lady", "ladies", "girl", "girls", "boy", "boys", "kid", "kids", "child", "children", "baby", "toddler", "people", "person", "model", "family", "couple", "son", "daughter"}
 def _url_tokens(url):
@@ -315,3 +323,15 @@ for _slug in ["childrens-apparel", "mens-apparel", "womens-apparel"]:
                 _d["image"] = _d["image_url"] = _dept_products[0]["image_url"]
 
 exec("try:\n from candy_rebuild import rebuild as _candy_rebuild\nexcept ImportError:\n from backend.candy_rebuild import rebuild as _candy_rebuild\n_candy_rebuild(globals())")
+
+
+# Preview only: one top-level Apparel department with Men's/Women's/Boys/Girls inside.
+exec("try:\n from apparel_structure import restructure_seed as _restructure_seed\nexcept ImportError:\n from backend.apparel_structure import restructure_seed as _restructure_seed\n_restructure_seed(globals())")
+
+
+# Preview only: Home with Kitchen/Bedroom/Bathroom/Living Room/Dining Room inside (60 each).
+exec("try:\n from home_structure import restructure_home as _restructure_home\nexcept ImportError:\n from backend.home_structure import restructure_home as _restructure_home\n_restructure_home(globals())")
+
+
+# Preview only: Health & Beauty 100 items across 18 subcategories.
+exec("try:\n from beauty_structure import restructure_beauty as _restructure_beauty\nexcept ImportError:\n from backend.beauty_structure import restructure_beauty as _restructure_beauty\n_restructure_beauty(globals())")
